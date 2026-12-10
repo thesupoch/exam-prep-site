@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка к экзаменам: ТГП, тесты по политологии, ОЭПЗ и ИКТ</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="scenery" aria-hidden="true"><div class="stars"></div>
+<svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="pine" viewBox="0 0 100 190"><rect x="45" y="165" width="10" height="25" fill="#050d22"/><polygon points="50,0 82,62 18,62" class="pg"/><polygon points="50,38 90,108 10,108" class="pg"/><polygon points="50,78 98,160 2,160" class="pg"/><polygon points="50,0 66,32 34,32" class="ps"/><polygon points="50,38 72,76 28,76" class="ps"/></symbol>
+ <radialGradient id="wg"><stop offset="0" stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+</defs>
+<style>.pg{fill:var(--pine)}.ps{fill:var(--snowcap);opacity:.9}.mt{fill:var(--mt2)}.mt1{fill:var(--mt1)}.cap{fill:var(--snowcap);opacity:.85}</style>
+<polygon class="mt" points="0,340 160,215 290,300 470,140 650,310 790,235 960,335 1130,185 1300,305 1450,225 1600,330 1600,520 0,520"/>
+<polygon class="cap" points="470,140 436,190 458,182 474,200 498,184"/><polygon class="cap" points="1130,185 1094,236 1116,228 1134,246 1160,230"/><polygon class="cap" points="160,215 128,256 148,250 166,264 188,252"/>
+<polygon class="mt1" points="0,400 200,300 360,380 560,285 760,390 980,320 1180,395 1380,310 1600,390 1600,520 0,520"/>
+<polygon class="cap" points="560,285 530,325 550,320 566,334 588,322"/><polygon class="cap" points="1380,310 1352,348 1370,343 1386,357 1406,345"/>
+<path d="M0,462 Q300,425 640,458 T1280,452 T1600,446 L1600,520 L0,520Z" style="fill:var(--snowcap);opacity:.55"/>
+<g><use href="#pine" x="30" y="280" width="90" height="171"/><use href="#pine" x="110" y="320" width="64" height="122"/><use href="#pine" x="190" y="300" width="80" height="152"/><use href="#pine" x="270" y="350" width="56" height="106"/>
+<use href="#pine" x="1290" y="300" width="84" height="160"/><use href="#pine" x="1370" y="270" width="104" height="198"/><use href="#pine" x="1470" y="320" width="76" height="144"/><use href="#pine" x="1260" y="350" width="52" height="99"/></g>
+<g transform="translate(900 360)"><rect x="8" y="48" width="118" height="62" fill="#0a1636" stroke="#2a4a86" stroke-width="2"/><polygon points="0,52 67,6 134,52" fill="#0d1d46" stroke="#2a4a86" stroke-width="2"/><polygon points="4,50 67,10 130,50 118,46 67,16 16,46" fill="var(--snowcap)"/><rect x="96" y="6" width="12" height="26" fill="#0a1636"/>
+<circle cx="38" cy="78" r="26" fill="url(#wg)"/><circle cx="96" cy="78" r="26" fill="url(#wg)"/><rect x="28" y="68" width="20" height="20" fill="var(--win)"/><rect x="86" y="68" width="20" height="20" fill="var(--win)"/><path d="M38,68v20M28,78h20M96,68v20M86,78h20" stroke="#0a1636" stroke-width="2"/><rect x="60" y="84" width="14" height="26" fill="#071230"/></g>
+</svg></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<div class="shell">
+<aside class="rail">
+  <a class="brand" href="#/"><span class="logo"><i></i><i></i><i></i><i></i></span><span>Сессия<small>подготовка к экзаменам</small></span></a>
+  <nav class="tabs" id="tabs">
+    <a href="#/" data-t="" class="hide-m"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</a>
+    <a href="#/tickets" data-t="tickets"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Билеты</a>
+    <a href="#/train" data-t="train"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Тренажёр</a>
+    <a href="#/questions" data-t="questions"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Вопросы</a>
+    <a href="#/tests" data-t="tests"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Тесты</a>
+    <a href="#/notes/1" data-t="notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/></svg>Конспект</a>
+    <a href="#/search" data-t="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Поиск</a>
+  </nav>
+  <div class="progress" id="progress"></div>
+  <button class="iconbtn" id="theme" title="Светлая / тёмная тема" aria-label="Переключить тему">◐</button>
+</aside>
+<main id="app"></main>
+</div>
+<footer class="noprint">Билеты и ответы составлены по лекциям курса «Теория государства и права» (15 лекций). Темы, которых нет в тексте конспекта, помечены — сверяйте их с учебником. Тесты по политологии, ОЭПЗ и ИКТ составлены по присланным конспектам. Прогресс хранится только в вашем браузере.
+  <button class="btn" id="reset" style="margin-left:8px;padding:4px 10px;font-size:12px">Сбросить отметки «Знаю»</button></footer>
+
+
+<script>
+const DATA = /*__DATA__*/null;
+const {lectures, questions, tickets, partName} = DATA;
+const Q = Object.fromEntries(questions.map(q=>[q.id,q]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = $('#app');
+
+/* ---------- прогресс ---------- */
+const KEY='tgp-progress-v1';
+let prog = {};
+try{ prog = JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+const saveProg = () => { try{ localStorage.setItem(KEY, JSON.stringify(prog)); }catch(e){} renderProgress(); };
+function setMark(id, v){ if(prog[id]===v) delete prog[id]; else prog[id]=v; saveProg(); }
+function renderProgress(){
+  const known = questions.filter(q=>prog[q.id]==='known').length;
+  const pct = Math.round(known/questions.length*100);
+  $('#progress').innerHTML = `<span>Теория государства и права: знаю <b>${known}</b> из ${questions.length}</span><span class="bar"><i style="width:${pct}%"></i></span>`;
+}
+/* ---------- тема ---------- */
+(function(){
+  let t=null; try{ t=localStorage.getItem('tgp-theme'); }catch(e){} t = t || 'dark';
+  document.documentElement.dataset.theme = t;
+  $('#theme').onclick = () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; try{ localStorage.setItem('tgp-theme',n); }catch(e){} };
+})();
+$('#reset').onclick = () => { if(confirm('Сбросить все отметки «Знаю / Повторить»?')){ prog={}; saveProg(); route(); } };
+
+/* ---------- общие блоки ---------- */
+const ticketOf = id => { const i = tickets.findIndex(t=>t.includes(id)); return i<0?null:i+1; };
+function paraHTML(p, li, pi, hl){
+  const h = s => hl ? mark(esc(s), hl) : esc(s);
+  const idAttr = `id="p-${li}-${pi}"`;
+  if(p.k==='h') return `<h4 ${idAttr}>${h(p.t)}</h4>`;
+  if(p.k==='ul') return `<ul ${idAttr}>${p.items.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`;
+  return `<p ${idAttr}>${p.lead?`<b>${h(p.lead)}</b> `:''}${h(p.t)}</p>`;
+}
+function srcHTML(q){
+  if(!q.src.length) return '';
+  let out='';
+  for(const [li,a,b] of q.src){ for(let i=a;i<=b;i++) out += paraHTML(lectures[li].paras[i], li, i).replace(/ id="[^"]+"/,''); }
+  return `<details class="src"><summary>Полный текст из лекции №${lectures[q.src[0][0]].n}</summary><div class="body">${out}</div></details>`;
+}
+function qBlock(q, opt={}){
+  const m = prog[q.id];
+  const t = ticketOf(q.id);
+  return `<article class="q" id="q-${q.id}">
+    <header><h3>${opt.num?`<span style="color:var(--brass)">${opt.num}.</span> `:''}${esc(q.title)}</h3>
+      <span class="tag ${q.part}">${partName[q.part]} · лекция ${q.lec}</span></header>
+    <details class="ans"${opt.open?' open':''}><summary>Показать ответ</summary><div class="body">
+      ${q.ext?`<div class="note">⚠ ${esc(q.ext)}</div>`:''}
+      <ul>${q.a.map(x=>`<li>${x}</li>`).join('')}</ul></div></details>
+    ${srcHTML(q)}
+    <div class="mark noprint">
+      <button class="btn ok ${m==='known'?'on':''}" data-mark="${q.id}" data-v="known">✓ Знаю</button>
+      <button class="btn warn ${m==='review'?'on':''}" data-mark="${q.id}" data-v="review">↻ Повторить</button>
+      ${t?`<a class="chip" href="#/ticket/${t}">Билет №${t}</a>`:''}
+      <a class="chip" href="#/notes/${q.lec}">Лекция ${q.lec}</a>
+    </div>
+  </article>`;
+}
+const mark = (html, re) => html.replace(re, '<mark>$&</mark>');
+function qRe(q){ const w=q.trim().split(/\s+/).filter(x=>x.length>1).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')); return w.length? new RegExp(esc('('+w.join('|')+')').replace(/&amp;/g,'&'),'gi') : null; }
+function ticketStatus(t){ const k=t.filter(id=>prog[id]==='known').length; return k; }
+
+/* ---------- страницы ---------- */
+function printSheet(){
+  return `<div class="printonly"><h1>Экзаменационные билеты — теория государства и права</h1>${tickets.map((t,i)=>`<div class="ptk"><h3>Билет № ${i+1}</h3><ol>${t.map(id=>`<li>${esc(Q[id].title)}</li>`).join('')}</ol></div>`).join('')}</div>`;
+}
+function pageTickets(){
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
+    <div class="row noprint" style="margin:0"><a class="btn primary" href="#/train/random">Случайный билет</a><button class="btn" onclick="window.print()">Печать списка</button></div></div>
+    ${ticketTabs('own')}<p class="lead noprint">Тренировочные билеты составлены по конспекту: по одному вопросу из частей A, B, C. Откройте билет, ответьте вслух и только потом смотрите ответ. Зелёная рамка — все три вопроса отмечены «Знаю».</p>
+    <div class="grid noprint">${tickets.map((t,i)=>{ const k=ticketStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/ticket/${i+1}">
+      <div class="no"><span>Билет № ${i+1}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
+      <ol>${t.map(id=>`<li>${esc(Q[id].title.length>110?Q[id].title.slice(0,108)+'…':Q[id].title)}</li>`).join('')}</ol></a>`; }).join('')}</div>${printSheet()}`;
+}
+let timerH=null, timerEnd=0;
+function pageTicket(n, exam){
+  const t = tickets[n-1]; if(!t) return pageTickets();
+  app.innerHTML = `<div class="crumbs"><a href="#/tickets">Билеты</a> › № ${n}</div>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Билет № ${n}</h1>
+    <div class="row noprint" style="margin:0"><span class="timer" id="timer">20:00</span><button class="btn" id="tstart">Таймер</button>
+    <a class="btn" href="#/ticket/${Math.max(1,n-1)}">←</a><a class="btn" href="#/ticket/${Math.min(tickets.length,n+1)}">→</a>
+    <a class="btn primary" href="#/train/random">Другой</a></div></div>
+  <p class="lead">Сначала ответьте самостоятельно, затем раскройте ответ и сверьтесь. На экзамене обычно нужны определение, признаки/виды и пример.</p>
+  ${t.map((id,i)=>qBlock(Q[id],{num:i+1})).join('')}`;
+  const timer=$('#timer'), btn=$('#tstart');
+  clearInterval(timerH);
+  btn.onclick=()=>{ if(timerH){ clearInterval(timerH); timerH=null; btn.textContent='Таймер'; timer.textContent='20:00'; timer.classList.remove('late'); return; }
+    timerEnd=Date.now()+20*60*1000; btn.textContent='Стоп';
+    timerH=setInterval(()=>{ const s=Math.round((timerEnd-Date.now())/1000); const a=Math.abs(s); timer.textContent=(s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); timer.classList.toggle('late',s<0); },250); };
+}
+function pageTrain(sub){
+  if(sub==='random'){ const n=1+Math.floor(Math.random()*dept.length); location.hash='#/dept/'+n; return; }
+  if(sub==='cards') return pageCards();
+  const w = questions.filter(q=>prog[q.id]==='review').length;
+  app.innerHTML = `<h1>Тренажёр</h1><p class="lead">Два режима: полноценный билет «как на экзамене» и карточки по отдельным вопросам.</p>
+  <div class="hero">
+   <a class="tile" href="#/train/random"><b>Случайный билет</b><span>Три вопроса, таймер 20 минут, ответы скрыты</span></a>
+   <a class="tile" href="#/train/cards"><b>Карточки</b><span>Один вопрос за раз. Сначала — «Повторить» и непросмотренные (${w} к повторению)</span></a>
+  </div>`;
+}
+let card=null;
+function nextCard(){
+  const pool = questions.filter(q=>prog[q.id]!=='known');
+  const arr = pool.length?pool:questions;
+  const weight = q => prog[q.id]==='review'?3:1;
+  const bag=[]; arr.forEach(q=>{ if(!card||q.id!==card) for(let i=0;i<weight(q);i++) bag.push(q); });
+  return bag[Math.floor(Math.random()*bag.length)].id;
+}
+function pageCards(){
+  if(!card) card=nextCard();
+  const q=Q[card];
+  const left=questions.filter(x=>prog[x.id]!=='known').length;
+  app.innerHTML = `<div class="crumbs"><a href="#/train">Тренажёр</a> › Карточки</div>
+  <p class="lead">Осталось не отмеченных «Знаю»: <b>${left}</b>. Ответьте вслух, раскройте ответ, отметьте результат.</p>
+  <div class="card"><span class="tag ${q.part}">${partName[q.part]} · лекция ${q.lec}</span><h2>${esc(q.title)}</h2>
+   <details class="ans"><summary>Показать ответ</summary><div class="body">${q.ext?`<div class="note">⚠ ${esc(q.ext)}</div>`:''}<ul>${q.a.map(x=>`<li>${x}</li>`).join('')}</ul></div></details>
+   <div class="mark"><button class="btn ok" data-card="known">✓ Знаю</button><button class="btn warn" data-card="review">↻ Повторить</button><button class="btn" data-card="skip">Пропустить →</button></div></div>`;
+}
+function pageQuestions(params){
+  const f = {part:params.get('part')||'', st:params.get('st')||'', q:params.get('q')||''};
+  app.innerHTML = `<h1>Все вопросы</h1>
+  <div class="row noprint"><select id="fpart"><option value="">Все части</option>${Object.entries(partName).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="fst"><option value="">Любой статус</option><option value="none">Не отмечены</option><option value="review">Повторить</option><option value="known">Знаю</option></select>
+   <input type="search" id="fq" placeholder="Фильтр по тексту вопроса или ответа…"></div>
+  <div id="qlist"></div>`;
+  $('#fpart').value=f.part; $('#fst').value=f.st; $('#fq').value=f.q;
+  const draw=()=>{
+    const p=$('#fpart').value, s=$('#fst').value, t=$('#fq').value.trim().toLowerCase();
+    const list=questions.filter(q=>(!p||q.part===p)&&(!s||(s==='none'?!prog[q.id]:prog[q.id]===s))&&(!t||(q.title+' '+q.a.join(' ')).toLowerCase().replace(/<[^>]+>/g,'').includes(t)));
+    $('#qlist').innerHTML = (list.length?`<p class="lead">Найдено: ${list.length}</p>`:'')+(list.map(q=>qBlock(q)).join('')||'<p class="empty">Ничего не найдено</p>');
+  };
+  ['fpart','fst'].forEach(i=>$('#'+i).onchange=draw); $('#fq').oninput=draw; draw();
+}
+function pageNotes(n, focus){
+  n = Math.min(Math.max(+n||1,1), lectures.length);
+  const lec = lectures[n-1];
+  const rel = questions.filter(q=>q.lec===n);
+  app.innerHTML = `<div class="notes"><aside class="toc noprint">${lectures.map(l=>`<a href="#/notes/${l.n}" class="${l.n===n?'on':''}">${l.n}. ${esc(l.title.length>70?l.title.slice(0,68)+'…':l.title)}</a>`).join('')}</aside>
+  <article class="reader"><h1>Лекция ${n}. ${esc(lec.title)}</h1>
+   ${lec.goal?`<p class="goal">Цель: ${esc(lec.goal)}</p>`:''}
+   ${lec.main.length?`<div class="mainq"><b>Основные вопросы</b><ul>${lec.main.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   <div class="chips noprint"><span style="font:600 13px var(--sans);color:var(--muted);align-self:center">Вопросы билетов по этой лекции:</span>${rel.map(q=>`<a class="chip" href="#/q/${q.id}" title="${esc(q.title)}">${q.id}</a>`).join('')}</div>
+   ${lec.paras.map((p,i)=>paraHTML(p,n-1,i)).join('')}
+  </article></div>`;
+  if(focus!=null){ const el=document.getElementById(`p-${n-1}-${focus}`); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); } }
+  else window.scrollTo(0,0);
+}
+function pageQ(id){
+  const q=Q[id]; if(!q) return pageQuestions(new URLSearchParams());
+  app.innerHTML = `<div class="crumbs"><a href="#/questions">Вопросы</a> › ${q.id}</div>${qBlock(q,{open:true})}`;
+}
+function pageSearch(params){
+  const term = params.get('q')||'';
+  app.innerHTML = `<h1>Поиск</h1><form class="row" id="sf"><input type="search" id="sq" placeholder="Например: легитимность, Жеты Жаргы, законность…" autofocus><button class="btn primary" type="submit">Найти</button></form><div id="sres"></div>`;
+  const input=$('#sq'); input.value=term;
+  const run=()=>{
+    const t=input.value.trim(); const box=$('#sres');
+    if(t.length<2){ box.innerHTML='<p class="empty">Введите хотя бы 2 символа — поиск идёт по ответам и по тексту всех лекций.</p>'; return; }
+    const low=t.toLowerCase(), re=qRe(t); const out=[];
+    questions.forEach(q=>{ const txt=(q.title+' '+q.a.join(' ')).replace(/<[^>]+>/g,''); const i=txt.toLowerCase().indexOf(low);
+      if(i>=0) out.push(`<a class="res" href="#/q/${q.id}"><small>Ответ · ${q.id} · лекция ${q.lec}</small><b>${mark(esc(q.title),re)}</b><div>${mark(esc(snip(txt,i)),re)}</div></a>`); });
+    dept.forEach(tk=>tk.q.forEach((q,j)=>{ const i=q.ru.toLowerCase().indexOf(low); if(i>=0) out.push(`<a class="res" href="#/dept/${tk.n}"><small>Билет кафедры № ${tk.n}, вопрос ${j+1}</small><b>${mark(esc(q.ru),re)}</b></a>`); }));
+    eng.forEach(tk=>tk.tasks.forEach((q,j)=>{ if((q.en+' '+q.ru).toLowerCase().includes(low)) out.push(`<a class="res" href="#/eng/${tk.n}"><small>Английский, билет № ${tk.n}, задание ${j+1}</small><b lang="en">${esc(q.en.length>140?q.en.slice(0,138)+'…':q.en)}</b><small>${esc(q.ru.length>140?q.ru.slice(0,138)+'…':q.ru)}</small></a>`); }));
+    let cnt=0;
+    lectures.forEach((l,li)=>l.paras.forEach((p,pi)=>{ if(cnt>60) return; const txt=p.k==='ul'?p.items.join(' • '):((p.lead||'')+' '+(p.t||'')); const i=txt.toLowerCase().indexOf(low);
+      if(i>=0){ cnt++; out.push(`<a class="res" href="#/notes/${l.n}?p=${pi}"><small>Конспект · лекция ${l.n}</small><div>${mark(esc(snip(txt,i)),re)}</div></a>`); } }));
+    box.innerHTML = out.length?`<p class="lead">Найдено: ${out.length}${cnt>60?'+':''}</p>`+out.join(''):'<p class="empty">Ничего не найдено. Попробуйте часть слова.</p>';
+  };
+  const snip=(txt,i)=>{ const a=Math.max(0,i-90), b=Math.min(txt.length,i+170); return (a>0?'…':'')+txt.slice(a,b)+(b<txt.length?'…':''); };
+  $('#sf').onsubmit=e=>{ e.preventDefault(); history.replaceState(null,'','#/search?q='+encodeURIComponent(input.value)); run(); };
+  input.oninput=()=>{ history.replaceState(null,'','#/search?q='+encodeURIComponent(input.value)); run(); };
+  run();
+}
+
+/* ---------- тесты и экзамен ---------- */
+const TESTS = DATA.tests, TS = Object.fromEntries(TESTS.map(s=>[s.id,s]));
+const TKEY='tgp-tests-v1';
+let tres={}; try{ tres=JSON.parse(localStorage.getItem(TKEY)||'{}'); }catch(e){}
+const saveT = () => { try{ localStorage.setItem(TKEY, JSON.stringify(tres)); }catch(e){} };
+const shuf = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const EXAM_N=40, EXAM_MIN=60, PRACT_N=20;
+const fmt = s => { const a=Math.abs(s); return (s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); };
+const grade = p => p>=90?'отлично':p>=75?'хорошо':p>=50?'удовлетворительно':'неудовлетворительно';
+const dt = ms => new Date(ms).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+new Date(ms).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+let ex=null, onlyBad=false;
+
+function startTest(sid, mode){
+  const S=TS[sid]; if(!S){ location.replace('#/tests'); return; }
+  const n=Math.min(mode==='exam'?EXAM_N:PRACT_N, S.qs.length);
+  const idx=shuf(S.qs.map((_,i)=>i)).slice(0,n);
+  ex={sid, mode, items:idx.map(qi=>({qi, ord:shuf([0,1,2,3]), a:null})), cur:0, t0:Date.now(), end:mode==='exam'?Date.now()+EXAM_MIN*60000:0, done:false};
+  onlyBad=false;
+  if(location.hash==='#/tests/run') pageRun(); else location.replace('#/tests/run');
+}
+function pageTests(){
+  const cont = ex && !ex.done ? `<div class="warnbox">Есть незавершённый ${ex.mode==='exam'?'экзамен':'тест'} по предмету «${esc(TS[ex.sid].short)}»: отвечено ${ex.items.filter(x=>x.a!==null).length} из ${ex.items.length}. <a class="btn primary" href="#/tests/run">Продолжить</a></div>` : '';
+  app.innerHTML = `<h1>Тесты и экзамен</h1>
+  <p class="lead">Выберите предмет и режим. Результаты экзаменов сохраняются в этом браузере.</p>${cont}
+  <div class="rules"><div><b>Экзамен</b>${EXAM_N} случайных вопросов, ${EXAM_MIN} минут. Верные ответы видны после завершения.</div>
+   <div><b>Тренировка</b>${PRACT_N} вопросов. После каждого ответа сразу видно, верно ли он и почему.</div>
+   <div><b>Каждый раз по-новому</b>Вопросы и варианты ответов идут в другом порядке.</div></div>
+  <div class="subjects">${TESTS.map(s=>subjTile(s,true)).join('')}</div>
+  <p class="lead" style="margin-top:22px">Шкала оценки ориентировочная: 90–100% — отлично, 75–89% — хорошо, 50–74% — удовлетворительно, меньше 50% — неудовлетворительно. Фактическую шкалу уточняйте у преподавателя.</p>
+  <div class="row"><button class="btn" id="tclear">Сбросить результаты тестов</button></div>`;
+  $('#tclear').onclick=()=>{ if(confirm('Удалить историю результатов тестов?')){ tres={}; saveT(); pageTests(); } };
+}
+function pickAnswer(oi){
+  if(!ex||ex.done) return; const it=ex.items[ex.cur];
+  if(ex.mode==='practice'&&it.a!==null) return;
+  it.a = (ex.mode==='exam'&&it.a===oi) ? null : oi; pageRun();
+}
+function goTo(i){ if(!ex||ex.done) return; if(i<0||i>=ex.items.length) return; ex.cur=i; pageRun(); window.scrollTo({top:0,behavior:'auto'}); }
+function pageRun(){
+  if(!ex) return pageTests(); if(ex.done) return pageResult();
+  const S=TS[ex.sid], it=ex.items[ex.cur], q=S.qs[it.qi], N=ex.items.length, prac=ex.mode==='practice', locked=prac&&it.a!==null;
+  const answered=ex.items.filter(x=>x.a!==null).length;
+  app.innerHTML = `<div class="crumbs"><a href="#/tests">Тесты</a> › ${esc(S.short)} › ${prac?'тренировка':'экзамен'}</div>
+  <div class="exam" style="${scStyle(ex.sid)}">
+   <div class="qcol"><h1>${prac?'Тренировка':'Экзамен'}: ${esc(S.name)}</h1>
+    <div class="card tq"><div class="qbar"><span>Вопрос ${ex.cur+1} из ${N}</span><span>лекция ${q.lec}</span></div>
+     <div class="qbody"><h2 class="qtext">${esc(q.q)}</h2>
+      <div class="opts">${it.ord.map((oi,k)=>`<button class="opt ${it.a===oi?'sel':''} ${locked&&oi===0?'right':''} ${locked&&it.a===oi&&oi!==0?'wrong':''}" data-opt="${oi}" ${locked?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+      ${locked?`<div class="expl ${it.a===0?'ok':'no'}">${it.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div>`:''}
+      <div class="row"><button class="btn" id="tprev" ${ex.cur===0?'disabled':''}>Назад</button><button class="btn primary" id="tnext">${ex.cur===N-1?'К итогам':'Далее'}</button>
+       <span class="keys hide-m">Клавиши: 1–4 выбрать ответ, стрелки — перейти</span></div></div></div></div>
+   <aside class="dash"><div class="dtop">${prac?'<span class="keys">Без таймера</span>':'<span class="timer" id="ttimer">--:--</span>'}<button class="btn danger" id="tfin">Завершить</button></div>
+    <div class="dcount"><span><b>${answered}</b> из ${N} отвечено</span><span class="bar"><i style="width:${Math.round(answered/N*100)}%"></i></span></div>
+    <div class="pal" id="pal">${ex.items.map((x,i)=>`<button class="pn ${i===ex.cur?'cur':''} ${x.a!==null?(prac?(x.a===0?'good':'bad'):'done'):''}" data-go="${i}" aria-label="Вопрос ${i+1}">${i+1}</button>`).join('')}</div></aside>
+  </div>`;
+  const pal=$('#pal'), cur=pal.querySelector('.cur'); if(cur&&pal.scrollWidth>pal.clientWidth) pal.scrollLeft=cur.offsetLeft-pal.clientWidth/2;
+  if(!prac){
+    const tick=()=>{ if(!ex||ex.done) return; const s=Math.round((ex.end-Date.now())/1000); const el=$('#ttimer'); if(el){ el.textContent=fmt(Math.max(s,0)); el.classList.toggle('late',s<300); } if(s<=0) finishTest(true); };
+    tick(); clearInterval(timerH); timerH=setInterval(tick,500);
+  }
+}
+function finishTest(auto){
+  if(!ex||ex.done) return;
+  const un=ex.items.filter(x=>x.a===null).length;
+  if(!auto&&un&&!confirm(`Без ответа: ${un}. Завершить ${ex.mode==='exam'?'экзамен':'тренировку'}?`)) return;
+  const N=ex.items.length, score=ex.items.filter(x=>x.a===0).length, pct=Math.round(score/N*100);
+  ex.done=true; ex.score=score; ex.pct=pct; ex.secs=Math.round((Date.now()-ex.t0)/1000); ex.timeout=!!auto;
+  const r = tres[ex.sid] = tres[ex.sid]||{exams:[]}; r.exams=r.exams||[];
+  if(ex.mode==='exam'){ r.exams.push({d:Date.now(), score, n:N, pct}); r.exams=r.exams.slice(-20); }
+  saveT();
+  if(location.hash==='#/tests/result') pageResult(); else location.hash='#/tests/result';
+}
+function pageResult(){
+  if(!ex||!ex.done) return pageTests();
+  const S=TS[ex.sid], N=ex.items.length, prac=ex.mode==='practice';
+  const wrongN=ex.items.filter(x=>x.a!==null&&x.a!==0).length, skipN=ex.items.filter(x=>x.a===null).length, bad=N-ex.score;
+  const list = ex.items.map((it,i)=>({it,i,q:S.qs[it.qi]})).filter(x=>!onlyBad||x.it.a!==0);
+  app.innerHTML = `<div class="crumbs"><a href="#/tests">Тесты</a> › ${esc(S.short)} › итоги</div>
+  <div class="card" style="${scStyle(ex.sid)}"><div class="result">
+    <div class="ring" style="--p:${ex.pct}"><div><span>${ex.score}<small>из ${N}</small></span></div></div>
+    <div><div class="verdict">${ex.pct}%: ${grade(ex.pct)}</div>
+     <p class="lead" style="margin:6px 0 0">${prac?'Тренировка':'Экзамен'} по предмету «${esc(S.name)}»${ex.timeout?'. Время вышло, экзамен завершён автоматически':''}.</p>
+     <div class="stats"><span>Верно: <b>${ex.score}</b></span><span>Ошибок: <b>${wrongN}</b></span><span>Без ответа: <b>${skipN}</b></span><span>Время: <b>${fmt(ex.secs)}</b></span></div>
+     <div class="row"><a class="btn primary" href="#/tests/${ex.mode}-${ex.sid}">Ещё раз, новые вопросы</a><a class="btn" href="#/tests">К списку предметов</a></div></div></div></div>
+  <h2>Разбор ответов</h2>
+  <div class="row"><button class="btn ${onlyBad?'':'ok on'}" id="rall">Все вопросы (${N})</button><button class="btn ${onlyBad?'warn on':''}" id="rbad">Только ошибки (${bad})</button></div>
+  ${list.length?list.map(({it,i,q})=>{ const st=it.a===null?'skip':(it.a===0?'right':'wrong');
+    return `<article class="q rv ${st}"><header><h3>${i+1}. ${esc(q.q)}</h3><span class="tag">${st==='right'?'верно':st==='wrong'?'ошибка':'нет ответа'}, лекция ${q.lec}</span></header>
+    <ul class="rvopts">${it.ord.map(oi=>{ const c=oi===0?'right':(it.a===oi?'wrong':''); return `<li class="${c}">${oi===0?'✓ ':(it.a===oi?'✗ ':'')}${esc(q.o[oi])}${it.a===oi?' <em>(ваш ответ)</em>':''}</li>`; }).join('')}</ul>
+    ${q.e?`<div class="expl ok" style="margin-top:8px">${esc(q.e)}</div>`:''}</article>`; }).join(''):'<p class="empty">Ошибок нет, отличный результат.</p>'}`;
+  $('#rall').onclick=()=>{ onlyBad=false; pageResult(); }; $('#rbad').onclick=()=>{ onlyBad=true; pageResult(); };
+  window.scrollTo({top:0,behavior:'auto'});
+}
+document.addEventListener('click', e=>{
+  if(location.hash!=='#/tests/run'||!ex||ex.done) return;
+  const o=e.target.closest('[data-opt]'); if(o){ pickAnswer(+o.dataset.opt); return; }
+  const g=e.target.closest('[data-go]'); if(g){ goTo(+g.dataset.go); return; }
+  if(e.target.closest('#tprev')) goTo(ex.cur-1);
+  else if(e.target.closest('#tnext')){ if(ex.cur===ex.items.length-1) finishTest(); else goTo(ex.cur+1); }
+  else if(e.target.closest('#tfin')) finishTest();
+});
+document.addEventListener('keydown', e=>{
+  if(location.hash!=='#/tests/run'||!ex||ex.done||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea')) return;
+  if(/^[1-4]$/.test(e.key)){ const it=ex.items[ex.cur]; pickAnswer(it.ord[+e.key-1]); }
+  else if(e.key==='ArrowRight') goTo(ex.cur+1); else if(e.key==='ArrowLeft') goTo(ex.cur-1);
+});
+
+const SC = {tgp:['#3b34f5','#fff'], pol:['#ff6b3d','#0f1235'], eco:['#f5b700','#0f1235'], ict:['#10b3cc','#0f1235']};
+const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ'};
+const scStyle = id => `--sc:${SC[id][0]};--sci:${SC[id][1]}`;
+const monoHTML = id => `<span class="mono"${id==='eco'?' style="font-size:13px"':''}>${MONO[id]}</span>`;
+function subjTile(s, hist){
+  const r=tres[s.id]||{}, list=r.exams||[]; const best=list.length?Math.max(...list.map(x=>x.pct)):null;
+  return `<article class="subject" style="${scStyle(s.id)}">${monoHTML(s.id)}<h3>${esc(s.name)}</h3>
+    <p class="snum">${s.qs.length}<small>вопросов в банке</small></p>
+    <p class="smeta">${best!==null?`Лучший результат на экзамене: ${best}%. Сдано: ${list.length}`:'Экзамен ещё не сдавали'}</p>
+    <div class="row"><a class="btn ink" href="#/tests/exam-${s.id}">Экзамен ${Math.min(EXAM_N,s.qs.length)}</a><a class="btn ghost" href="#/tests/practice-${s.id}">Тренировка</a></div>
+    ${hist&&list.length?`<ul class="hist">${list.slice(-3).reverse().map(x=>`<li>${dt(x.d)}: ${x.score} из ${x.n} (${x.pct}%, ${grade(x.pct)})</li>`).join('')}</ul>`:''}</article>`;
+}
+let warm=null;
+function newWarm(){ const S=TESTS[Math.floor(Math.random()*TESTS.length)]; warm={sid:S.id, i:Math.floor(Math.random()*S.qs.length), ord:shuf([0,1,2,3]), a:null}; }
+function warmHTML(){
+  const S=TS[warm.sid], q=S.qs[warm.i], got=warm.a!==null;
+  return `<div class="stop"><span class="tag" style="${scStyle(warm.sid)};background:var(--sc);color:var(--sci)">${esc(S.short)}, лекция ${q.lec}</span><button class="btn" id="warmnext">Другой вопрос</button></div>
+  <h3>${esc(q.q)}</h3>
+  <div class="opts">${warm.ord.map((oi,k)=>`<button class="opt ${got&&oi===0?'right':''} ${got&&warm.a===oi&&oi!==0?'wrong':''}" data-warm="${oi}" ${got?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+  ${got?`<div class="expl ${warm.a===0?'ok':'no'}">${warm.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div><div class="row"><a class="btn primary" href="#/tests/exam-${warm.sid}">Экзамен по этому предмету</a></div>`:''}`;
+}
+document.addEventListener('click', e=>{
+  const w=e.target.closest('[data-warm]');
+  if(w&&warm&&warm.a===null){ warm.a=+w.dataset.warm; $('#warm').innerHTML=warmHTML(); return; }
+  if(e.target.closest('#warmnext')){ newWarm(); $('#warm').innerHTML=warmHTML(); }
+});
+function pageHome(){
+  const total=questions.length;
+  const known=questions.filter(q=>prog[q.id]==='known').length, review=questions.filter(q=>prog[q.id]==='review').length, unseen=total-known-review;
+  const testsTotal=TESTS.reduce((s,x)=>s+x.qs.length,0);
+  newWarm();
+  app.innerHTML = `<section class="hero2">
+    <div><h1>Четыре экзамена. Один сайт.</h1>
+      <p class="lead">Билеты с готовыми ответами по теории государства и права, тесты по политологии, ОЭПЗ и ИКТ и конспекты лекций. Интернет не нужен, прогресс остаётся в вашем браузере.</p>
+      <div class="row"><a class="btn primary big" href="#/tests">Пройти экзамен на 40 вопросов</a><a class="btn big" href="#/train/random">Случайный билет</a></div>
+      <p class="facts">${total} вопроса к билетам, ${testsTotal} тестовых вопросов, 15 лекций конспекта.</p></div>
+    <div class="sheet" id="warm" aria-live="polite">${warmHTML()}</div>
+  </section>
+  <h2>Выберите предмет</h2>
+  <div class="subjects">
+    <article class="subject" style="${scStyle('tgp')}">${monoHTML('tgp')}<h3>Теория государства и права</h3>
+      <p class="snum">${dept.length}<small>билетов кафедры</small></p>
+      <p class="smeta">Ещё ${tickets.length} тренировочных билетов. Знаю ${known} из ${total} вопросов конспекта</p><div class="bar"><i style="width:${Math.round(known/total*100)}%"></i></div>
+      <div class="row"><a class="btn ink" href="#/tickets">Билеты</a><a class="btn ghost" href="#/train/random">Случайный билет</a></div></article>
+    ${TESTS.map(s=>subjTile(s,false)).join('')}
+  </div>
+  <div class="strip">
+    <div class="card"><h2>Ваш прогресс по теории государства и права</h2>
+      <div class="seg"><i class="k" style="width:${known/total*100}%"></i><i class="r" style="width:${review/total*100}%"></i></div>
+      <div class="legend"><span>Знаю <b>${known}</b></span><span>Повторить <b>${review}</b></span><span>Не просмотрено <b>${unseen}</b></span></div>
+      <div class="row"><a class="btn primary" href="#/train/cards">Карточки: что повторить</a></div></div>
+    <div class="links"><a href="#/questions">Все вопросы по ТГП<span>${total}</span></a><a href="#/notes/1">Конспект лекций<span>15 лекций</span></a><a href="#/search">Поиск по всему тексту</a><a href="#/tickets">Печать списка билетов</a></div>
+  </div>${printSheet()}`;
+}
+
+/* ---------- билеты кафедры ---------- */
+const dept = DATA.dept;
+const DK = (n,j) => `D${n}.${j+1}`;
+const deptStatus = t => [0,1,2].filter(j=>prog[DK(t.n,j)]==='known').length;
+function ticketTabs(cur){
+  return `<div class="switch noprint"><a href="#/tickets" class="${cur==='dept'?'on':''}">Билеты кафедры (${dept.length})</a><a href="#/tickets/own" class="${cur==='own'?'on':''}">Тренировочные (${tickets.length})</a><a href="#/eng" class="${cur==='eng'?'on':''}">Английский (${eng.length})</a></div>`;
+}
+function pageDeptList(){
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
+    <div class="row noprint" style="margin:0"><a class="btn primary" href="#/train/random">Случайный билет</a></div></div>
+  ${ticketTabs('dept')}
+  <p class="lead">Билеты кафедры государственно-правовых дисциплин по курсу «Теория и история государства и права», переведены с казахского на русский. У каждого вопроса есть оригинал и ссылки на готовые ответы из конспекта. Зелёная рамка: все три вопроса отмечены «Знаю».</p>
+  <div class="grid">${dept.map(t=>{ const k=deptStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/dept/${t.n}">
+    <div class="no"><span>Билет № ${t.n}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
+    <ol>${t.q.map(q=>`<li>${esc(q.ru.length>110?q.ru.slice(0,108)+'…':q.ru)}</li>`).join('')}</ol></a>`; }).join('')}</div>`;
+}
+function deptQ(n, j, q){
+  const key=DK(n,j), m=prog[key];
+  const linked=q.ids.map(id=>Q[id]).filter(Boolean);
+  const own = q.ans ? `<details class="ans"><summary>Ответ (составлен по общему курсу)</summary><div class="body"><ul>${q.ans.map(a=>`<li>${a}</li>`).join('')}</ul><p class="hint">Сверьте с вашими лекциями: формулировки и детали у преподавателя могут отличаться.</p></div></details>` : '';
+  const body = own + (linked.length
+    ? `<details class="ans"><summary>Ответ из конспекта (${linked.length})</summary><div class="body">${linked.map(x=>`<h4>${esc(x.title)}</h4><ul>${x.a.map(a=>`<li>${a}</li>`).join('')}</ul><p><a class="chip" href="#/q/${x.id}">Полный ответ и текст лекции</a></p>`).join('')}</div></details>`
+    : q.ans ? '' : `<div class="hint">Готового ответа на этот вопрос в конспекте нет. Поищите в лекциях по слову <a href="#/search?q=${encodeURIComponent(q.kw)}">«${esc(q.kw)}»</a>.</div>`);
+  return `<article class="q"><header><h3><span style="color:var(--brass)">${j+1}.</span> ${esc(q.ru)}</h3></header>
+    <details class="kz"><summary>Оригинал на казахском</summary><p>${esc(q.kz)}</p></details>
+    ${body}
+    <div class="mark noprint"><button class="btn ok ${m==='known'?'on':''}" data-mark="${key}" data-v="known">✓ Знаю</button><button class="btn warn ${m==='review'?'on':''}" data-mark="${key}" data-v="review">↻ Повторить</button></div></article>`;
+}
+function pageDept(n){
+  const t=dept[n-1]; if(!t) return pageDeptList();
+  app.innerHTML = `<div class="crumbs"><a href="#/tickets">Билеты кафедры</a> › № ${n}</div>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Билет № ${n}</h1>
+    <div class="row noprint" style="margin:0"><span class="timer" id="timer">20:00</span><button class="btn" id="tstart">Таймер</button>
+    <a class="btn" href="#/dept/${Math.max(1,n-1)}" aria-label="Предыдущий билет">←</a><a class="btn" href="#/dept/${Math.min(dept.length,n+1)}" aria-label="Следующий билет">→</a>
+    <a class="btn primary" href="#/train/random">Другой</a></div></div>
+  <p class="lead">Сначала ответьте самостоятельно, затем раскройте ответ и сверьтесь. У каждого вопроса есть ответ: из конспекта или составленный по общему курсу. Сверяйте его со своими лекциями.</p>
+  ${t.q.map((q,j)=>deptQ(n,j,q)).join('')}`;
+  const timer=$('#timer'), btn=$('#tstart');
+  clearInterval(timerH);
+  btn.onclick=()=>{ if(timerH){ clearInterval(timerH); timerH=null; btn.textContent='Таймер'; timer.textContent='20:00'; timer.classList.remove('late'); return; }
+    timerEnd=Date.now()+20*60*1000; btn.textContent='Стоп';
+    timerH=setInterval(()=>{ const s=Math.round((timerEnd-Date.now())/1000); timer.textContent=fmt(s); timer.classList.toggle('late',s<0); },250); };
+}
+
+/* ---------- гирлянда и снег ---------- */
+(function(){
+  const NS='http://www.w3.org/2000/svg', COL=['#ff5a5f','#ffd23f','#3ec1ff','#5ee08a','#ff9ad5'];
+  const box=document.getElementById('lights');
+  function lights(){
+    const w=box.clientWidth, h=box.clientHeight; if(!w) return;
+    const n=Math.max(2,Math.round(w/280)), seg=w/n, sag=Math.min(48,h-30);
+    let s=`<svg viewBox="0 0 ${w} ${h}" xmlns="${NS}">`, k=0;
+    for(let i=0;i<n;i++){
+      const x0=i*seg, x1=x0+seg, cx=(x0+x1)/2, y0=-2, cy=2*sag+y0;
+      s+=`<path class="wire" d="M${x0},${y0} Q${cx},${cy} ${x1},${y0}"/>`;
+      const m=Math.max(4,Math.round(seg/48));
+      for(let j=1;j<=m;j++){
+        const t=j/(m+1), x=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1, y=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y0;
+        const c=COL[k++%COL.length];
+        s+=`<g class="b" style="color:${c}"><rect x="${x-2}" y="${y}" width="4" height="5" fill="#0b1633"/><ellipse cx="${x}" cy="${y+10}" rx="4.6" ry="6.2" fill="${c}"/></g>`;
+      }
+    }
+    box.innerHTML=s+'</svg>';
+  }
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(lights,150); }); lights();
+
+  const cv=document.getElementById('snow'), cx=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,D,fl=[];
+  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(120,innerWidth/11)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.7+Math.random()*2.1)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.35+Math.random()*.55})); }
+  size(); addEventListener('resize',size);
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    const dark=document.documentElement.dataset.theme==='dark';
+    for(const f of fl){
+      cx.beginPath(); cx.fillStyle=dark?`rgba(255,255,255,${f.o})`:`rgba(110,160,225,${f.o})`; cx.arc(f.x,f.y,f.r,0,6.283); cx.fill();
+      if(!still){ f.p+=.01; f.y+=f.v; f.x+=Math.sin(f.p)*.45*D; if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; } }
+    }
+    if(!still) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---------- английский язык: билеты ---------- */
+const eng = DATA.eng;
+const EK = (n,j) => `E${n}.${j}`;
+const engStatus = t => t.tasks.filter((_,j)=>prog[EK(t.n,j)]==='known').length;
+const ROLE = { talk:'Speaking · Устная тема', ex:'Exercise · Упражнение', theory:'Theory · Теория' };
+const enorm = s => String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;!?:]/g,' ').replace(/[\/\-–—]/g,' ').replace(/\s+/g,' ').trim();
+const ekeys = k => Array.isArray(k) ? k : String(k).split('|');
+function pageEngList(){
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
+    <div class="row noprint" style="margin:0"><a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Случайный билет</a></div></div>
+  ${ticketTabs('eng')}
+  <p class="lead">Exam tickets in English (Шетел тілі І). Each task is given in English first, with the Russian translation below it. Упражнения можно проверить, к теории и устным темам есть ответы на английском с переводом.</p>
+  <div class="grid">${eng.map(t=>{ const k=engStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/eng/${t.n}">
+    <div class="no"><span>Билет № ${t.n}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
+    <ol class="bi">${t.tasks.map(q=>`<li><span class="en2">${esc(q.en)}</span><span class="tr2">${esc(q.ru)}</span></li>`).join('')}</ol></a>`; }).join('')}</div>`;
+}
+const bi = (en, ru) => `<div class="bi1"><div class="en" lang="en">${en}</div><div class="tr">${ru}</div></div>`;
+function engTask(n, j, q){
+  const key=EK(n,j), m=prog[key];
+  let body='';
+  if(q.k==='talk') body = `<details class="ans"><summary>Model answer · Образец ответа</summary><div class="body"><p class="en" lang="en">${esc(q.text.en)}</p><p class="tr">${esc(q.text.ru)}</p><p class="hint">Say it in your own words: 10–15 sentences. · Расскажите своими словами: 10–15 предложений.</p></div></details>`;
+  else if(q.k==='theory') body = `<details class="ans"><summary>Answer · Ответ</summary><div class="body">${q.ans.map(a=>bi(a.en,a.ru)).join('')}</div></details>`;
+  else {
+    const list = q.items.map((it,i)=>`<li class="exi" data-i="${i}"><span class="t" lang="en">${esc(it)}</span>${q.chk?`<input type="text" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}">`:''}<span class="kshow" hidden>${esc(ekeys(q.key[i])[0])}</span></li>`).join('');
+    body = `<ol class="exl" data-t="${n}.${j}">${list}</ol>
+      <div class="row noprint">${q.chk?'<button class="btn primary" data-echeck>Check · Проверить</button>':''}<button class="btn" data-eshow>Show answers · Показать ответы</button><span class="res-line" data-escore></span></div>`;
+  }
+  return `<article class="q"><header><h3 lang="en"><span style="color:var(--brass)">${j+1}.</span> ${esc(q.en)}</h3><span class="tag">${ROLE[q.k]}</span></header>
+    <p class="tr trq">${esc(q.ru)}</p>
+    ${body}
+    <div class="mark noprint"><button class="btn ok ${m==='known'?'on':''}" data-mark="${key}" data-v="known">✓ Знаю</button><button class="btn warn ${m==='review'?'on':''}" data-mark="${key}" data-v="review">↻ Повторить</button></div></article>`;
+}
+function pageEng(n){
+  const t=eng[n-1]; if(!t) return pageEngList();
+  app.innerHTML = `<div class="crumbs"><a href="#/eng">Английский: билеты</a> › № ${n}</div>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Ticket № ${n}</h1>
+    <div class="row noprint" style="margin:0"><a class="btn" href="#/eng/${Math.max(1,n-1)}" aria-label="Предыдущий билет">←</a><a class="btn" href="#/eng/${Math.min(eng.length,n+1)}" aria-label="Следующий билет">→</a>
+    <a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Другой</a></div></div>
+  <p class="lead">Three tasks. The English text comes first, the Russian translation is below it. Answer in English. · Три задания: сначала английский, ниже перевод. Отвечать нужно по-английски.</p>
+  ${t.tasks.map((q,j)=>engTask(n,j,q)).join('')}`;
+  document.querySelectorAll('.exl').forEach(ol=>{
+    const [tn,tj]=ol.dataset.t.split('.').map(Number), q=eng[tn-1].tasks[tj], box=ol.parentElement;
+    const show=(li,ok)=>{ li.classList.toggle('ok',ok===true); li.classList.toggle('bad',ok===false); li.querySelector('.kshow').hidden = ok===true; };
+    box.querySelector('[data-eshow]').onclick=()=>ol.querySelectorAll('.exi').forEach(li=>{ li.querySelector('.kshow').hidden=false; });
+    const chk=box.querySelector('[data-echeck]');
+    if(chk) chk.onclick=()=>{ let good=0, empty=0;
+      ol.querySelectorAll('.exi').forEach((li,i)=>{ const v=enorm(li.querySelector('input').value); if(!v){ empty++; show(li,null); return; }
+        const ok=ekeys(q.key[i]).some(k=>enorm(k)===v); if(ok) good++; show(li,ok); });
+      box.querySelector('[data-escore]').textContent = `Correct ${good} / ${q.items.length} · Верно ${good} из ${q.items.length}`+(empty?` (пустых: ${empty})`:''); };
+  });
+}
+
+/* ---------- роутер ---------- */
+function route(){
+  clearInterval(timerH); timerH=null;
+  const raw=location.hash.replace(/^#\/?/,''); const [pathPart,qs]=raw.split('?'); const params=new URLSearchParams(qs||'');
+  const [seg,arg]=pathPart.split('/');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
+  switch(seg){
+    case 'tickets': arg==='own'?pageTickets():pageDeptList(); break;
+    case 'dept': pageDept(+arg||1); break;
+    case 'eng': +arg ? pageEng(+arg) : pageEngList(); break;
+    case 'ticket': pageTicket(+arg||1); break;
+    case 'train': pageTrain(arg); break;
+    case 'questions': pageQuestions(params); break;
+    case 'q': pageQ(arg); break;
+    case 'notes': pageNotes(arg, params.has('p')?+params.get('p'):null); break;
+    case 'search': pageSearch(params); break;
+    case 'tests': {
+      const m=/^(exam|practice)-(\w+)$/.exec(arg||'');
+      if(m) startTest(m[2], m[1]); else if(arg==='run') pageRun(); else if(arg==='result') pageResult(); else pageTests();
+      break; }
+    default: pageHome();
+  }
+  if(!(seg==='notes'&&params.has('p'))&&seg!=='notes') window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+
+/* ---------- события ---------- */
+document.addEventListener('click', e=>{
+  const m=e.target.closest('[data-mark]');
+  if(m){ setMark(m.dataset.mark, m.dataset.v);
+    const art=m.closest('.q'); const id=m.dataset.mark;
+    art.querySelectorAll('[data-mark]').forEach(b=>b.classList.toggle('on', prog[id]===b.dataset.v)); return; }
+  const c=e.target.closest('[data-card]');
+  if(c){ const v=c.dataset.card; if(v!=='skip') prog[card]=v; saveProg(); card=nextCard(); pageCards(); }
+});
+renderProgress(); route();
+</script>
+</body>
+</html>

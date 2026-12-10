@@ -1,0 +1,10 @@
+{
+  "name": "exam-prep-site",
+  "version": "1.0.0",
+  "description": "Одностраничный сайт для подготовки к экзаменам: билеты, тесты, конспект",
+  "private": true,
+  "scripts": {
+    "build": "node src/build.js data/tgp.txt docs/index.html",
+    "serve": "node src/serve.js"
+  }
+}
