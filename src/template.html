@@ -455,7 +455,7 @@ function pageDept(n){
 
   const cv=document.getElementById('snow'), cx=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W,H,D,fl=[];
-  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(120,innerWidth/11)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.7+Math.random()*2.1)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.35+Math.random()*.55})); }
+  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(55,innerWidth/24)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.6+Math.random()*1.4)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.25+Math.random()*.45})); }
   size(); addEventListener('resize',size);
   function draw(){
     cx.clearRect(0,0,W,H);
@@ -473,14 +473,14 @@ function pageDept(n){
 const eng = DATA.eng;
 const EK = (n,j) => `E${n}.${j}`;
 const engStatus = t => t.tasks.filter((_,j)=>prog[EK(t.n,j)]==='known').length;
-const ROLE = { talk:'Speaking · Устная тема', ex:'Exercise · Упражнение', theory:'Theory · Теория' };
+const ROLE = { talk:'Устная тема', ex:'Упражнение', theory:'Теория' };
 const enorm = s => String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;!?:]/g,' ').replace(/[\/\-–—]/g,' ').replace(/\s+/g,' ').trim();
 const ekeys = k => Array.isArray(k) ? k : String(k).split('|');
 function pageEngList(){
   app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
     <div class="row noprint" style="margin:0"><a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Случайный билет</a></div></div>
   ${ticketTabs('eng')}
-  <p class="lead">Exam tickets in English (Шетел тілі І). Each task is given in English first, with the Russian translation below it. Упражнения можно проверить, к теории и устным темам есть ответы на английском с переводом.</p>
+  <p class="lead">Шетел тілі І, 30 билетов. Задание на английском, под ним перевод. Упражнения проверяются прямо на странице, к теории и устным темам есть ответы на английском с переводом.</p>
   <div class="grid">${eng.map(t=>{ const k=engStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/eng/${t.n}">
     <div class="no"><span>Билет № ${t.n}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
     <ol class="bi">${t.tasks.map(q=>`<li><span class="en2">${esc(q.en)}</span><span class="tr2">${esc(q.ru)}</span></li>`).join('')}</ol></a>`; }).join('')}</div>`;
@@ -489,12 +489,12 @@ const bi = (en, ru) => `<div class="bi1"><div class="en" lang="en">${en}</div><d
 function engTask(n, j, q){
   const key=EK(n,j), m=prog[key];
   let body='';
-  if(q.k==='talk') body = `<details class="ans"><summary>Model answer · Образец ответа</summary><div class="body"><p class="en" lang="en">${esc(q.text.en)}</p><p class="tr">${esc(q.text.ru)}</p><p class="hint">Say it in your own words: 10–15 sentences. · Расскажите своими словами: 10–15 предложений.</p></div></details>`;
-  else if(q.k==='theory') body = `<details class="ans"><summary>Answer · Ответ</summary><div class="body">${q.ans.map(a=>bi(a.en,a.ru)).join('')}</div></details>`;
+  if(q.k==='talk') body = `<details class="ans"><summary>Образец ответа</summary><div class="body"><p class="en" lang="en">${esc(q.text.en)}</p><p class="tr">${esc(q.text.ru)}</p><p class="hint">Перескажите своими словами, 10–15 предложений.</p></div></details>`;
+  else if(q.k==='theory') body = `<details class="ans"><summary>Ответ</summary><div class="body">${q.ans.map(a=>bi(a.en,a.ru)).join('')}</div></details>`;
   else {
     const list = q.items.map((it,i)=>`<li class="exi" data-i="${i}"><span class="t" lang="en">${esc(it)}</span>${q.chk?`<input type="text" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}">`:''}<span class="kshow" hidden>${esc(ekeys(q.key[i])[0])}</span></li>`).join('');
     body = `<ol class="exl" data-t="${n}.${j}">${list}</ol>
-      <div class="row noprint">${q.chk?'<button class="btn primary" data-echeck>Check · Проверить</button>':''}<button class="btn" data-eshow>Show answers · Показать ответы</button><span class="res-line" data-escore></span></div>`;
+      <div class="row noprint">${q.chk?'<button class="btn primary" data-echeck>Проверить</button>':''}<button class="btn" data-eshow>Показать ответы</button><span class="res-line" data-escore></span></div>`;
   }
   return `<article class="q"><header><h3 lang="en"><span style="color:var(--brass)">${j+1}.</span> ${esc(q.en)}</h3><span class="tag">${ROLE[q.k]}</span></header>
     <p class="tr trq">${esc(q.ru)}</p>
@@ -504,10 +504,10 @@ function engTask(n, j, q){
 function pageEng(n){
   const t=eng[n-1]; if(!t) return pageEngList();
   app.innerHTML = `<div class="crumbs"><a href="#/eng">Английский: билеты</a> › № ${n}</div>
-  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Ticket № ${n}</h1>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Билет № ${n}</h1>
     <div class="row noprint" style="margin:0"><a class="btn" href="#/eng/${Math.max(1,n-1)}" aria-label="Предыдущий билет">←</a><a class="btn" href="#/eng/${Math.min(eng.length,n+1)}" aria-label="Следующий билет">→</a>
     <a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Другой</a></div></div>
-  <p class="lead">Three tasks. The English text comes first, the Russian translation is below it. Answer in English. · Три задания: сначала английский, ниже перевод. Отвечать нужно по-английски.</p>
+  <p class="lead">Отвечать на экзамене нужно по-английски, перевод — для понимания.</p>
   ${t.tasks.map((q,j)=>engTask(n,j,q)).join('')}`;
   document.querySelectorAll('.exl').forEach(ol=>{
     const [tn,tj]=ol.dataset.t.split('.').map(Number), q=eng[tn-1].tasks[tj], box=ol.parentElement;
@@ -517,7 +517,7 @@ function pageEng(n){
     if(chk) chk.onclick=()=>{ let good=0, empty=0;
       ol.querySelectorAll('.exi').forEach((li,i)=>{ const v=enorm(li.querySelector('input').value); if(!v){ empty++; show(li,null); return; }
         const ok=ekeys(q.key[i]).some(k=>enorm(k)===v); if(ok) good++; show(li,ok); });
-      box.querySelector('[data-escore]').textContent = `Correct ${good} / ${q.items.length} · Верно ${good} из ${q.items.length}`+(empty?` (пустых: ${empty})`:''); };
+      box.querySelector('[data-escore]').textContent = `Верно ${good} из ${q.items.length}`+(empty?` (пустых: ${empty})`:''); };
   });
 }
 
@@ -526,6 +526,7 @@ function route(){
   clearInterval(timerH); timerH=null;
   const raw=location.hash.replace(/^#\/?/,''); const [pathPart,qs]=raw.split('?'); const params=new URLSearchParams(qs||'');
   const [seg,arg]=pathPart.split('/');
+  document.body.classList.toggle('home', !seg);
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
   switch(seg){
     case 'tickets': arg==='own'?pageTickets():pageDeptList(); break;

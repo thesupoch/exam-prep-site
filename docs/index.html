@@ -462,6 +462,55 @@ ol.bi li{margin:8px 0}
 .en2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4}
 .tr2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
 
+/* ===== Доработка: сдержаннее, без «эффектов ради эффектов» ===== */
+:root{--glow:0 1px 2px rgba(20,40,80,.08),0 6px 18px rgba(20,40,80,.08);--glow-hi:0 2px 4px rgba(20,40,80,.1),0 10px 26px rgba(20,40,80,.12);
+  --glass:#f7fbff;--edge:rgba(40,80,140,.24);--line:rgba(40,80,140,.16)}
+:root[data-theme=dark]{--glow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 22px rgba(0,0,10,.32);--glow-hi:0 1px 0 rgba(255,255,255,.06) inset,0 12px 28px rgba(0,0,10,.42);
+  --glass:#101b3d;--edge:rgba(160,195,240,.2);--line:rgba(160,195,240,.13);
+  --aurora:radial-gradient(55% 34% at 20% 0%,rgba(60,190,165,.13),transparent 70%),radial-gradient(45% 30% at 80% 0%,rgba(130,110,240,.12),transparent 70%)}
+/* заголовки: сплошной цвет, без градиента и свечения */
+h1,:root:not([data-theme=dark]) h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);filter:none;font-weight:600;letter-spacing:-.01em}
+.hero2 h1{font-weight:600}
+.lead,.facts,.crumbs{text-shadow:none}
+/* карточки: плотный фон, тонкая рамка, одна мягкая тень */
+.card,.sheet,.reader,.dash,.toc,.ticket,.subject,.q,.res,.links a,.warnbox{border-width:1px;box-shadow:var(--glow)}
+.card,.dash,.toc,.reader{-webkit-backdrop-filter:none;backdrop-filter:none}
+.ticket,.card,.reader,.dash,.toc,.sheet,.subject{border-radius:14px}
+.q{border-radius:12px}
+.ticket::after,.card::before{content:none}
+.ticket:hover,.subject:hover{transform:translateY(-2px);box-shadow:var(--glow-hi);border-color:color-mix(in srgb,var(--edge) 60%,var(--ink))}
+.ticket .no span:first-child{text-shadow:none;color:var(--ink);font-weight:600}
+.ticket.done{background:color-mix(in srgb,var(--ok) 12%,var(--glass));box-shadow:var(--glow)}
+:root:not([data-theme=dark]) .ticket.done{background:#e9f8f0}
+/* плитки предметов: окно остаётся, но спокойнее */
+.subject::before{opacity:.75}
+.subject .snum{text-shadow:none;color:var(--ink)}
+.subject .mono{box-shadow:none}
+.subject .bar i{box-shadow:none}
+/* кнопки и меню: без ореолов */
+.btn:hover{box-shadow:none;border-color:color-mix(in srgb,var(--edge) 50%,var(--ink));background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.primary,.btn.primary:hover{box-shadow:none}
+.btn.primary:hover{background:#e8f0fb}
+:root:not([data-theme=dark]) .btn.primary:hover{background:#1a56b0}
+.btn.ok.on,.btn.warn.on,.btn.danger{box-shadow:none}
+.chip:hover,.iconbtn:hover{box-shadow:none}
+nav.tabs a.on{background:#ffd877;box-shadow:none;border-color:transparent}
+.switch a.on,.toc a.on{background:#ffd877}
+.logo{box-shadow:none}.logo i:nth-child(2){box-shadow:none}
+.bar i{box-shadow:none;background:var(--pri)}
+.timer{box-shadow:none}
+.opt.sel{box-shadow:none}
+.pn.done{box-shadow:none}
+.pn.cur{box-shadow:0 0 0 2px var(--hl)}
+.ring{box-shadow:none}
+.exi.ok input,.exi.bad input{box-shadow:none}
+/* гирлянда только на главной, лампочки без сильного свечения */
+.lights{display:none}
+body.home .lights{display:block}
+.lights .b{filter:none;animation-duration:4s}
+.scenery{opacity:.8}
+main{padding-top:40px}body.home main{padding-top:62px}@media (max-width:820px){main{padding-top:24px}body.home main{padding-top:84px}}
+
 </style>
 </head>
 <body>
@@ -911,7 +960,7 @@ function pageDept(n){
 
   const cv=document.getElementById('snow'), cx=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W,H,D,fl=[];
-  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(120,innerWidth/11)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.7+Math.random()*2.1)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.35+Math.random()*.55})); }
+  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(55,innerWidth/24)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.6+Math.random()*1.4)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.25+Math.random()*.45})); }
   size(); addEventListener('resize',size);
   function draw(){
     cx.clearRect(0,0,W,H);
@@ -929,14 +978,14 @@ function pageDept(n){
 const eng = DATA.eng;
 const EK = (n,j) => `E${n}.${j}`;
 const engStatus = t => t.tasks.filter((_,j)=>prog[EK(t.n,j)]==='known').length;
-const ROLE = { talk:'Speaking · Устная тема', ex:'Exercise · Упражнение', theory:'Theory · Теория' };
+const ROLE = { talk:'Устная тема', ex:'Упражнение', theory:'Теория' };
 const enorm = s => String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[.,;!?:]/g,' ').replace(/[\/\-–—]/g,' ').replace(/\s+/g,' ').trim();
 const ekeys = k => Array.isArray(k) ? k : String(k).split('|');
 function pageEngList(){
   app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
     <div class="row noprint" style="margin:0"><a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Случайный билет</a></div></div>
   ${ticketTabs('eng')}
-  <p class="lead">Exam tickets in English (Шетел тілі І). Each task is given in English first, with the Russian translation below it. Упражнения можно проверить, к теории и устным темам есть ответы на английском с переводом.</p>
+  <p class="lead">Шетел тілі І, 30 билетов. Задание на английском, под ним перевод. Упражнения проверяются прямо на странице, к теории и устным темам есть ответы на английском с переводом.</p>
   <div class="grid">${eng.map(t=>{ const k=engStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/eng/${t.n}">
     <div class="no"><span>Билет № ${t.n}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
     <ol class="bi">${t.tasks.map(q=>`<li><span class="en2">${esc(q.en)}</span><span class="tr2">${esc(q.ru)}</span></li>`).join('')}</ol></a>`; }).join('')}</div>`;
@@ -945,12 +994,12 @@ const bi = (en, ru) => `<div class="bi1"><div class="en" lang="en">${en}</div><d
 function engTask(n, j, q){
   const key=EK(n,j), m=prog[key];
   let body='';
-  if(q.k==='talk') body = `<details class="ans"><summary>Model answer · Образец ответа</summary><div class="body"><p class="en" lang="en">${esc(q.text.en)}</p><p class="tr">${esc(q.text.ru)}</p><p class="hint">Say it in your own words: 10–15 sentences. · Расскажите своими словами: 10–15 предложений.</p></div></details>`;
-  else if(q.k==='theory') body = `<details class="ans"><summary>Answer · Ответ</summary><div class="body">${q.ans.map(a=>bi(a.en,a.ru)).join('')}</div></details>`;
+  if(q.k==='talk') body = `<details class="ans"><summary>Образец ответа</summary><div class="body"><p class="en" lang="en">${esc(q.text.en)}</p><p class="tr">${esc(q.text.ru)}</p><p class="hint">Перескажите своими словами, 10–15 предложений.</p></div></details>`;
+  else if(q.k==='theory') body = `<details class="ans"><summary>Ответ</summary><div class="body">${q.ans.map(a=>bi(a.en,a.ru)).join('')}</div></details>`;
   else {
     const list = q.items.map((it,i)=>`<li class="exi" data-i="${i}"><span class="t" lang="en">${esc(it)}</span>${q.chk?`<input type="text" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i+1}">`:''}<span class="kshow" hidden>${esc(ekeys(q.key[i])[0])}</span></li>`).join('');
     body = `<ol class="exl" data-t="${n}.${j}">${list}</ol>
-      <div class="row noprint">${q.chk?'<button class="btn primary" data-echeck>Check · Проверить</button>':''}<button class="btn" data-eshow>Show answers · Показать ответы</button><span class="res-line" data-escore></span></div>`;
+      <div class="row noprint">${q.chk?'<button class="btn primary" data-echeck>Проверить</button>':''}<button class="btn" data-eshow>Показать ответы</button><span class="res-line" data-escore></span></div>`;
   }
   return `<article class="q"><header><h3 lang="en"><span style="color:var(--brass)">${j+1}.</span> ${esc(q.en)}</h3><span class="tag">${ROLE[q.k]}</span></header>
     <p class="tr trq">${esc(q.ru)}</p>
@@ -960,10 +1009,10 @@ function engTask(n, j, q){
 function pageEng(n){
   const t=eng[n-1]; if(!t) return pageEngList();
   app.innerHTML = `<div class="crumbs"><a href="#/eng">Английский: билеты</a> › № ${n}</div>
-  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Ticket № ${n}</h1>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Билет № ${n}</h1>
     <div class="row noprint" style="margin:0"><a class="btn" href="#/eng/${Math.max(1,n-1)}" aria-label="Предыдущий билет">←</a><a class="btn" href="#/eng/${Math.min(eng.length,n+1)}" aria-label="Следующий билет">→</a>
     <a class="btn primary" href="#/eng/${1+Math.floor(Math.random()*eng.length)}">Другой</a></div></div>
-  <p class="lead">Three tasks. The English text comes first, the Russian translation is below it. Answer in English. · Три задания: сначала английский, ниже перевод. Отвечать нужно по-английски.</p>
+  <p class="lead">Отвечать на экзамене нужно по-английски, перевод — для понимания.</p>
   ${t.tasks.map((q,j)=>engTask(n,j,q)).join('')}`;
   document.querySelectorAll('.exl').forEach(ol=>{
     const [tn,tj]=ol.dataset.t.split('.').map(Number), q=eng[tn-1].tasks[tj], box=ol.parentElement;
@@ -973,7 +1022,7 @@ function pageEng(n){
     if(chk) chk.onclick=()=>{ let good=0, empty=0;
       ol.querySelectorAll('.exi').forEach((li,i)=>{ const v=enorm(li.querySelector('input').value); if(!v){ empty++; show(li,null); return; }
         const ok=ekeys(q.key[i]).some(k=>enorm(k)===v); if(ok) good++; show(li,ok); });
-      box.querySelector('[data-escore]').textContent = `Correct ${good} / ${q.items.length} · Верно ${good} из ${q.items.length}`+(empty?` (пустых: ${empty})`:''); };
+      box.querySelector('[data-escore]').textContent = `Верно ${good} из ${q.items.length}`+(empty?` (пустых: ${empty})`:''); };
   });
 }
 
@@ -982,6 +1031,7 @@ function route(){
   clearInterval(timerH); timerH=null;
   const raw=location.hash.replace(/^#\/?/,''); const [pathPart,qs]=raw.split('?'); const params=new URLSearchParams(qs||'');
   const [seg,arg]=pathPart.split('/');
+  document.body.classList.toggle('home', !seg);
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
   switch(seg){
     case 'tickets': arg==='own'?pageTickets():pageDeptList(); break;
