@@ -25,6 +25,7 @@
     <a href="#/questions" data-t="questions"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Вопросы</a>
     <a href="#/tests" data-t="tests"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Тесты</a>
     <a href="#/notes/1" data-t="notes"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/></svg>Конспект</a>
+    <a href="#/cribs" data-t="cribs"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h4"/><path d="M3 8h2M3 12h2M3 16h2" stroke-dasharray="1 1.5"/></svg><span class="lbl-l">Шпаргалки</span><span class="lbl-s">Шпоры</span></a>
     <a href="#/search" data-t="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Поиск</a>
   </nav>
   <div class="progress" id="progress"></div>
@@ -510,6 +511,155 @@ function pageEng(n){
   });
 }
 
+/* ---------- шпаргалки для печати ---------- */
+const CRIB_SRC = [
+  ['dept','ТГП: билеты кафедры (30)'],
+  ['own','ТГП: тренировочные билеты (24)'],
+  ['pol','Политология: вопрос → ответ'],
+  ['eco','ОЭПЗ: вопрос → ответ'],
+  ['ict','ИКТ: вопрос → ответ'],
+  ['eng','Английский: теория и упражнения'],
+  ['engtalk','Английский: устные темы'],
+];
+const CRIB_SIZE = { pocket:[60,85,'Карман 6 × 8,5 см'], a7:[74,105,'А7 · 7,4 × 10,5 см'], a6:[105,148,'А6 · 10,5 × 14,8 см'] };
+let crib = { src:'dept', size:'pocket', font:6, cols:2, brief:1, from:1, to:99 };
+try{ Object.assign(crib, JSON.parse(localStorage.getItem('tgp-cribs')||'{}')); }catch(e){}
+const cribSave = () => { try{ localStorage.setItem('tgp-cribs', JSON.stringify(crib)); }catch(e){} };
+
+function cribShort(html){
+  // первое предложение пункта, без длинных хвостов; жирное сохраняем
+  let s = html.replace(/<(?!\/?b>)[^>]+>/g,'');
+  const plain = s.replace(/<[^>]+>/g,'');
+  if (plain.length > 150){
+    const m = s.match(/^.{40,}?[.;:](?=\s|$)/);
+    if (m) s = m[0];
+  }
+  const p2 = s.replace(/<[^>]+>/g,'');
+  if (p2.length > 230){ s = p2.slice(0,220).replace(/\s\S*$/,'') + '…'; }
+  return s.replace(/<b>([^<]*)$/,'<b>$1</b>');
+}
+const cribClean = h => h.replace(/<(?!\/?(b|i)>)[^>]+>/g,'');
+
+function cribItems(){
+  const out = [], inRange = n => n>=crib.from && n<=crib.to;
+  const pts = arr => (crib.brief ? arr.map(cribShort) : arr.map(cribClean));
+  if (crib.src==='dept'){
+    dept.forEach(t => { if(!inRange(t.n)) return;
+      t.q.forEach((q,j) => {
+        let a = q.ans ? q.ans.slice() : [];
+        if (!a.length) q.ids.forEach(id => { if(Q[id]) a = a.concat(crib.brief ? Q[id].a.slice(0,4) : Q[id].a); });
+        out.push({ h:`${t.n}.${j+1}`, t:esc(q.ru), p:pts(a) });
+      });
+    });
+  } else if (crib.src==='own'){
+    tickets.forEach((ids,i) => { if(!inRange(i+1)) return;
+      ids.forEach((id,j) => { const x=Q[id]; if(!x) return; out.push({ h:`${i+1}.${j+1}`, t:esc(x.title), p:pts(crib.brief ? x.a.slice(0,5) : x.a) }); });
+    });
+  } else if (TS[crib.src]){
+    TS[crib.src].qs.forEach((q,i) => { if(!inRange(i+1)) return; out.push({ h:String(i+1), t:esc(q.q), line:esc(q.o[0]) }); });
+  } else if (crib.src==='eng'){
+    eng.forEach(t => { if(!inRange(t.n)) return;
+      t.tasks.forEach((q,j) => {
+        if (q.k==='theory') out.push({ h:`${t.n}.${j+1}`, t:esc(q.en), p:pts(q.ans.map(a=>a.en)) });
+        else if (q.k==='ex'){
+          const keys = (Array.isArray(q.key)?q.key:String(q.key).split(' / ')).map(k=>Array.isArray(k)?k[0]:String(k).split('|')[0]);
+          out.push({ h:`${t.n}.${j+1}`, t:esc(q.en), p: q.items ? q.items.map((it,i)=>`${esc(it).replace(/_{2,}/,'<b>'+esc(keys[i]||'')+'</b>')}`) : keys.map(esc) });
+        }
+      });
+    });
+  } else if (crib.src==='engtalk'){
+    eng.forEach(t => { if(!inRange(t.n)) return;
+      t.tasks.forEach((q,j) => { if (q.k==='talk' && q.text) out.push({ h:`${t.n}.${j+1}`, t:esc(q.en), txt:esc(q.text.en) }); });
+    });
+  }
+  return out;
+}
+function cribBlock(it){
+  const head = `<b class="ch">${it.h}</b> <b>${it.t}</b>`;
+  if (it.line) return `<p class="cb">${head} — ${it.line}</p>`;
+  if (it.txt) return `<div class="cb"><p>${head}</p><p>${it.txt}</p></div>`;
+  return `<div class="cb"><p>${head}</p>${it.p.length ? `<ul>${it.p.map(x=>`<li>${x}</li>`).join('')}</ul>` : '<p>—</p>'}</div>`;
+}
+function cribLayout(host){
+  const [w,h] = CRIB_SIZE[crib.size];
+  const cols = Math.max(1, Math.floor((210-12)/w)), rows = Math.max(1, Math.floor((297-12)/h)), per = cols*rows;
+  host.innerHTML = '';
+  const meas = document.createElement('div'); meas.className='crib-measure'; host.appendChild(meas);
+  const cards = [];
+  const newCard = () => { const c=document.createElement('div'); c.className='crib-card'; c.style.cssText=`width:${w}mm;height:${h}mm;font-size:${crib.font}pt;column-count:${crib.cols}`; meas.appendChild(c); cards.push(c); return c; };
+  const over = c => c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1;
+  let card = newCard();
+  for (const it of cribItems()){
+    const tmp = document.createElement('div'); tmp.innerHTML = cribBlock(it); const el = tmp.firstElementChild;
+    card.appendChild(el);
+    if (over(card)){
+      card.removeChild(el);
+      if (card.children.length) card = newCard();
+      card.appendChild(el);
+      // не влезло даже в пустую карточку — режем по пунктам
+      if (over(card) && el.querySelector('li')){
+        const lis=[...el.querySelectorAll('li')]; let ul=el.querySelector('ul'); ul.innerHTML='';
+        for (const li of lis){
+          ul.appendChild(li);
+          if (over(card) && ul.children.length>1){
+            ul.removeChild(li);
+            const cont=document.createElement('div'); cont.className='cb';
+            cont.innerHTML=`<p><b class="ch">${it.h}</b> <i>(продолжение)</i></p><ul></ul>`;
+            card=newCard(); card.appendChild(cont); ul=cont.querySelector('ul'); ul.appendChild(li);
+          }
+        }
+      }
+    }
+  }
+  meas.remove();
+  const pages=[];
+  for (let i=0;i<cards.length;i+=per){
+    const pg=document.createElement('div'); pg.className='crib-page';
+    pg.style.gridTemplateColumns=`repeat(${cols},${w}mm)`; pg.style.gridAutoRows=`${h}mm`;
+    cards.slice(i,i+per).forEach(c=>pg.appendChild(c)); host.appendChild(pg); pages.push(pg);
+  }
+  return { cards:cards.length, pages:pages.length, per };
+}
+function pageCribs(){
+  const opt = (v,l,cur) => `<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`;
+  const ranged = ['dept','own','eng','engtalk'].includes(crib.src);
+  app.innerHTML = `<h1>Шпаргалки</h1>
+  <p class="lead">Мелкий шрифт, карточки нужного размера, линии отреза. Настройте, посмотрите предпросмотр и печатайте на А4 — каждую карточку вырежьте по пунктиру.</p>
+  <div class="crib-ui card">
+    <label>Что печатать<select data-c="src">${CRIB_SRC.map(([v,l])=>opt(v,l,crib.src)).join('')}</select></label>
+    <label>Размер карточки<select data-c="size">${Object.entries(CRIB_SIZE).map(([v,x])=>opt(v,x[2],crib.size)).join('')}</select></label>
+    <label>Шрифт<select data-c="font">${[4.5,5,5.5,6,6.5,7,8].map(v=>opt(v,String(v).replace('.',',')+' pt',crib.font)).join('')}</select></label>
+    <label>Колонки на карточке<select data-c="cols">${[1,2,3].map(v=>opt(v,v,crib.cols)).join('')}</select></label>
+    <label>Ответы<select data-c="brief">${opt(1,'Кратко (главное)',crib.brief)}${opt(0,'Полностью',crib.brief)}</select></label>
+    ${ranged ? `<label>Билеты с<input type="number" min="1" max="99" data-c="from" value="${crib.from}"></label><label>по<input type="number" min="1" max="99" data-c="to" value="${crib.to}"></label>`
+             : `<label>Вопросы с<input type="number" min="1" max="999" data-c="from" value="${crib.from}"></label><label>по<input type="number" min="1" max="999" data-c="to" value="${crib.to}"></label>`}
+  </div>
+  <div class="crib-bar noprint"><span id="cribInfo"></span>
+    <span class="crib-zoom">${[['fit','Вся страница'],['1','Реальный размер'],['2','Крупно ×2']].map(([v,l])=>`<button class="btn ${v==='fit'?'on':''}" data-z="${v}">${l}</button>`).join('')}</span>
+    <button class="btn primary" id="cribPrint">Печатать</button></div>
+  <p class="hint">Совет: при печати выберите масштаб 100% (не «по размеру страницы») и отключите колонтитулы — тогда размер карточки совпадёт с указанным. Шрифт 5–6 pt читается, мельче — только при хорошей печати.</p>
+  <div class="crib-view" id="cribView"><div class="crib-pages" id="cribPages"></div></div>`;
+  const host = $('#cribPages'), view = $('#cribView');
+  let zoom = 'fit';
+  const applyZoom = () => { const z = zoom==='fit' ? Math.min(1, (view.clientWidth-24) / (210*96/25.4)) : +zoom; host.style.zoom = z; };
+  const render = () => { const r = cribLayout(host); applyZoom();
+    $('#cribInfo').textContent = `${r.cards} ${plural(r.cards,'карточка','карточки','карточек')} · ${r.pages} ${plural(r.pages,'лист','листа','листов')} А4 (по ${r.per} на лист)`; };
+  app.querySelectorAll('[data-c]').forEach(el => el.onchange = () => {
+    const k = el.dataset.c; let v = el.value; crib[k] = (k==='src'||k==='size') ? v : +v;
+    if (k==='src'){ crib.from=1; crib.to=999; cribSave(); pageCribs(); return; }
+    cribSave(); render(); });
+  app.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { zoom=b.dataset.z; app.querySelectorAll('[data-z]').forEach(x=>x.classList.toggle('on',x===b)); applyZoom(); });
+  $('#cribPrint').onclick = () => {
+    const out = document.createElement('div'); out.id='cribOut'; out.innerHTML = host.innerHTML; document.body.appendChild(out);
+    document.documentElement.classList.add('crib-print');
+    const done = () => { out.remove(); document.documentElement.classList.remove('crib-print'); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); print(); setTimeout(()=>{ if(document.getElementById('cribOut')) done(); }, 1500);
+  };
+  addEventListener('resize', applyZoom);
+  render();
+}
+function plural(n,a,b,c){ const m=n%10, h=n%100; return m===1&&h!==11?a : m>=2&&m<=4&&(h<12||h>14)?b : c; }
+
 /* ---------- роутер ---------- */
 function route(){
   clearInterval(timerH); timerH=null;
@@ -527,6 +677,7 @@ function route(){
     case 'q': pageQ(arg); break;
     case 'notes': pageNotes(arg, params.has('p')?+params.get('p'):null); break;
     case 'search': pageSearch(params); break;
+    case 'cribs': pageCribs(); break;
     case 'tests': {
       const m=/^(exam|practice)-(\w+)$/.exec(arg||'');
       if(m) startTest(m[2], m[1]); else if(arg==='run') pageRun(); else if(arg==='result') pageResult(); else pageTests();
