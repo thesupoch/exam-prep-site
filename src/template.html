@@ -9,23 +9,10 @@
 </style>
 </head>
 <body>
-<div class="scenery" aria-hidden="true"><div class="stars"></div>
-<svg viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <symbol id="pine" viewBox="0 0 100 190"><rect x="45" y="165" width="10" height="25" fill="#050d22"/><polygon points="50,0 82,62 18,62" class="pg"/><polygon points="50,38 90,108 10,108" class="pg"/><polygon points="50,78 98,160 2,160" class="pg"/><polygon points="50,0 66,32 34,32" class="ps"/><polygon points="50,38 72,76 28,76" class="ps"/></symbol>
- <radialGradient id="wg"><stop offset="0" stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-</defs>
-<style>.pg{fill:var(--pine)}.ps{fill:var(--snowcap);opacity:.9}.mt{fill:var(--mt2)}.mt1{fill:var(--mt1)}.cap{fill:var(--snowcap);opacity:.85}</style>
-<polygon class="mt" points="0,340 160,215 290,300 470,140 650,310 790,235 960,335 1130,185 1300,305 1450,225 1600,330 1600,520 0,520"/>
-<polygon class="cap" points="470,140 436,190 458,182 474,200 498,184"/><polygon class="cap" points="1130,185 1094,236 1116,228 1134,246 1160,230"/><polygon class="cap" points="160,215 128,256 148,250 166,264 188,252"/>
-<polygon class="mt1" points="0,400 200,300 360,380 560,285 760,390 980,320 1180,395 1380,310 1600,390 1600,520 0,520"/>
-<polygon class="cap" points="560,285 530,325 550,320 566,334 588,322"/><polygon class="cap" points="1380,310 1352,348 1370,343 1386,357 1406,345"/>
-<path d="M0,462 Q300,425 640,458 T1280,452 T1600,446 L1600,520 L0,520Z" style="fill:var(--snowcap);opacity:.55"/>
-<g><use href="#pine" x="30" y="280" width="90" height="171"/><use href="#pine" x="110" y="320" width="64" height="122"/><use href="#pine" x="190" y="300" width="80" height="152"/><use href="#pine" x="270" y="350" width="56" height="106"/>
-<use href="#pine" x="1290" y="300" width="84" height="160"/><use href="#pine" x="1370" y="270" width="104" height="198"/><use href="#pine" x="1470" y="320" width="76" height="144"/><use href="#pine" x="1260" y="350" width="52" height="99"/></g>
-<g transform="translate(900 360)"><rect x="8" y="48" width="118" height="62" fill="#0a1636" stroke="#2a4a86" stroke-width="2"/><polygon points="0,52 67,6 134,52" fill="#0d1d46" stroke="#2a4a86" stroke-width="2"/><polygon points="4,50 67,10 130,50 118,46 67,16 16,46" fill="var(--snowcap)"/><rect x="96" y="6" width="12" height="26" fill="#0a1636"/>
-<circle cx="38" cy="78" r="26" fill="url(#wg)"/><circle cx="96" cy="78" r="26" fill="url(#wg)"/><rect x="28" y="68" width="20" height="20" fill="var(--win)"/><rect x="86" y="68" width="20" height="20" fill="var(--win)"/><path d="M38,68v20M28,78h20M96,68v20M86,78h20" stroke="#0a1636" stroke-width="2"/><rect x="60" y="84" width="14" height="26" fill="#071230"/></g>
-</svg></div>
+<div class="scenery" aria-hidden="true"><div class="trunks"></div>
+<svg class="firs l" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><defs><symbol id="fir" viewBox="0 0 300 400"><path d="M150 0 40 130h50L10 240h60L-20 380h340L230 240h60L210 130h50z" class="fg"/><path d="M150 4 70 100q40 18 80-4 40 22 80 4z" class="fs"/><path d="M90 140 40 210q50 14 110-6 60 20 110 6l-50-70q-60 22-120 0z" class="fs"/><path d="M60 260 0 340q80 16 150-6 70 22 150 6l-60-80q-90 26-180 0z" class="fs"/></symbol></defs><use href="#fir"/></svg>
+<svg class="firs r" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><use href="#fir"/></svg>
+<svg class="drift" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60C80 30 140 70 220 52s150-36 240-8 150 30 230 10 170-40 260-14 160 34 250 8 140-24 240-4V120H0z" class="d1"/><path d="M0 84c120-14 220 10 340 0s240-22 380-6 260 18 400 0 220-6 320 8V120H0z" class="d2"/></svg></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="lights" id="lights" aria-hidden="true"></div>
 <div class="shell">
@@ -70,9 +57,9 @@ function renderProgress(){
 }
 /* ---------- тема ---------- */
 (function(){
-  let t=null; try{ t=localStorage.getItem('tgp-theme'); }catch(e){} t = t || 'dark';
+  let t=null; try{ t=localStorage.getItem('tgp-theme-v2'); }catch(e){} t = t || 'light';
   document.documentElement.dataset.theme = t;
-  $('#theme').onclick = () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; try{ localStorage.setItem('tgp-theme',n); }catch(e){} };
+  $('#theme').onclick = () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; try{ localStorage.setItem('tgp-theme-v2',n); }catch(e){} };
 })();
 $('#reset').onclick = () => { if(confirm('Сбросить все отметки «Знаю / Повторить»?')){ prog={}; saveProg(); route(); } };
 
@@ -332,7 +319,7 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='ArrowRight') goTo(ex.cur+1); else if(e.key==='ArrowLeft') goTo(ex.cur-1);
 });
 
-const SC = {tgp:['#3b34f5','#fff'], pol:['#ff6b3d','#0f1235'], eco:['#f5b700','#0f1235'], ict:['#10b3cc','#0f1235']};
+const SC = {tgp:['#c42a31','#fff'], pol:['#2e7d4f','#fff'], eco:['#d49a1f','#1f2a36'], ict:['#3f7fd0','#fff']};
 const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ'};
 const scStyle = id => `--sc:${SC[id][0]};--sci:${SC[id][1]}`;
 const monoHTML = id => `<span class="mono"${id==='eco'?' style="font-size:13px"':''}>${MONO[id]}</span>`;
@@ -433,35 +420,37 @@ function pageDept(n){
 
 /* ---------- гирлянда и снег ---------- */
 (function(){
-  const NS='http://www.w3.org/2000/svg', COL=['#ff5a5f','#ffd23f','#3ec1ff','#5ee08a','#ff9ad5'];
+  const NS='http://www.w3.org/2000/svg', COL=['#ff4d5e','#ffb02e','#ffe15a','#4fd17a','#46b7ff','#c86bff','#ff7ac2'];
+  const BOW='<path d="M22 14C15 2 3 1 2 10s12 10 20 4zm0 0c7-12 19-13 20-4s-12 10-20 4z" fill="#c42a31" stroke="#8a1820" stroke-width="1.4"/><path d="M20 14l-7 24 6-3 3 4zm4 0 7 24-6-3-3 4z" fill="#b0232a" stroke="#8a1820" stroke-width="1.4"/><circle cx="22" cy="14" r="4.5" fill="#d8383f" stroke="#8a1820" stroke-width="1.4"/>';
   const box=document.getElementById('lights');
   function lights(){
     const w=box.clientWidth, h=box.clientHeight; if(!w) return;
-    const n=Math.max(2,Math.round(w/280)), seg=w/n, sag=Math.min(48,h-30);
+    const n=Math.max(2,Math.round(w/360)), seg=w/n, sag=Math.min(40,h-34);
     let s=`<svg viewBox="0 0 ${w} ${h}" xmlns="${NS}">`, k=0;
     for(let i=0;i<n;i++){
       const x0=i*seg, x1=x0+seg, cx=(x0+x1)/2, y0=-2, cy=2*sag+y0;
-      s+=`<path class="wire" d="M${x0},${y0} Q${cx},${cy} ${x1},${y0}"/>`;
-      const m=Math.max(4,Math.round(seg/48));
+      s+=`<path class="wire" d="M${x0},${y0} Q${cx},${cy} ${x1},${y0}"/><path class="frost" d="M${x0},${y0} Q${cx},${cy} ${x1},${y0}"/>`;
+      const m=Math.max(4,Math.round(seg/40));
       for(let j=1;j<=m;j++){
         const t=j/(m+1), x=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1, y=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y0;
         const c=COL[k++%COL.length];
-        s+=`<g class="b" style="color:${c}"><rect x="${x-2}" y="${y}" width="4" height="5" fill="#0b1633"/><ellipse cx="${x}" cy="${y+10}" rx="4.6" ry="6.2" fill="${c}"/></g>`;
+        s+=`<g class="b" style="color:${c}"><rect x="${x-2.5}" y="${y+2}" width="5" height="5" rx="1" fill="#3c4a40"/><ellipse cx="${x}" cy="${y+13}" rx="4.8" ry="7.4" fill="${c}"/></g>`;
       }
     }
+    for(let i=1;i<n;i++) s+=`<g transform="translate(${i*seg-22} -4)">${BOW}</g>`;
     box.innerHTML=s+'</svg>';
   }
-  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(lights,150); }); lights();
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(lights,150); }); addEventListener('hashchange',()=>requestAnimationFrame(lights)); requestAnimationFrame(lights);
 
   const cv=document.getElementById('snow'), cx=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W,H,D,fl=[];
-  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(55,innerWidth/24)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.6+Math.random()*1.4)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.25+Math.random()*.45})); }
+  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(90,innerWidth/14)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.8+Math.random()*2.2)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.45+Math.random()*.5})); }
   size(); addEventListener('resize',size);
   function draw(){
     cx.clearRect(0,0,W,H);
     const dark=document.documentElement.dataset.theme==='dark';
     for(const f of fl){
-      cx.beginPath(); cx.fillStyle=dark?`rgba(255,255,255,${f.o})`:`rgba(110,160,225,${f.o})`; cx.arc(f.x,f.y,f.r,0,6.283); cx.fill();
+      cx.beginPath(); cx.fillStyle=`rgba(255,255,255,${f.o})`; cx.arc(f.x,f.y,f.r,0,6.283); cx.fill();
       if(!still){ f.p+=.01; f.y+=f.v; f.x+=Math.sin(f.p)*.45*D; if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; } }
     }
     if(!still) requestAnimationFrame(draw);
