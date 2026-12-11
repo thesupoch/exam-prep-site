@@ -1291,6 +1291,7 @@ function pageCribs(){
   </div>
   <div class="crib-bar noprint"><span id="cribInfo"></span>
     <span class="crib-zoom">${[['fit','Вся страница'],['1','Реальный размер'],['2','Крупно ×2']].map(([v,l])=>`<button class="btn ${v==='fit'?'on':''}" data-z="${v}">${l}</button>`).join('')}</span>
+    <button class="btn" id="cribTab">Открыть в новой вкладке</button>
     <button class="btn primary" id="cribPrint">Печатать</button></div>
   <p class="hint">Совет: при печати выберите масштаб 100% (не «по размеру страницы») и отключите колонтитулы — тогда размер карточки совпадёт с указанным. Шрифт 5–6 pt читается, мельче — только при хорошей печати.</p>
   <div class="crib-view" id="cribView"><div class="crib-pages" id="cribPages"></div></div>`;
@@ -1310,8 +1311,49 @@ function pageCribs(){
     const done = () => { out.remove(); document.documentElement.classList.remove('crib-print'); removeEventListener('afterprint', done); };
     addEventListener('afterprint', done); print(); setTimeout(()=>{ if(document.getElementById('cribOut')) done(); }, 1500);
   };
+  $('#cribTab').onclick = () => cribOpenTab(host.innerHTML, $('#cribInfo').textContent);
   addEventListener('resize', applyZoom);
   render();
+}
+// Предпросмотр в отдельной вкладке: листы в реальном размере, увеличение и печать оттуда же.
+function cribOpenTab(pagesHtml, info){
+  const w = window.open('', '_blank');
+  if (!w){ alert('Браузер не дал открыть новую вкладку. Разрешите всплывающие окна для этого сайта и нажмите ещё раз.'); return; }
+  const css = [...document.styleSheets].flatMap(s => { try{ return [...s.cssRules]; }catch(e){ return []; } })
+    .filter(r => /crib-(card|page)/.test(r.selectorText || '')).map(r => r.cssText).join('\n');
+  w.document.open();
+  w.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=840">
+<title>Шпаргалки — предпросмотр</title>
+<style>${css}
+html,body{margin:0;background:#5d6672}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#1f2329;color:#fff;font:16px/1.3 system-ui,sans-serif}
+.bar b{margin-right:auto}
+.bar button{font:inherit;padding:9px 16px;border-radius:999px;border:1px solid #59606a;background:#2c323a;color:#fff;cursor:pointer}
+.bar button.on{background:#fff;color:#111;border-color:#fff}
+.bar .go{background:#d33a3a;border-color:#d33a3a;font-weight:700}
+.pages{display:grid;gap:18px;justify-content:center;width:max-content;margin:0 auto;padding:18px}
+.crib-page{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+@page{size:A4;margin:0}
+@media print{
+  .bar{display:none}
+  html,body{background:#fff}
+  .pages{display:block;padding:0;margin:0;zoom:1!important}
+  .crib-page{box-shadow:none;break-after:page}
+  .crib-page:last-child{break-after:auto}
+}
+</style></head><body>
+<div class="bar"><b>${info}</b>
+<button data-z="1" class="on">100%</button><button data-z="1.5">150%</button><button data-z="2">200%</button>
+<button class="go" onclick="print()">Печатать</button></div>
+<div class="pages" id="pages">${pagesHtml}</div>
+<script>
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
+  document.getElementById('pages').style.zoom = b.dataset.z;
+  document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b));
+});
+<\/script></body></html>`);
+  w.document.close();
 }
 function plural(n,a,b,c){ const m=n%10, h=n%100; return m===1&&h!==11?a : m>=2&&m<=4&&(h<12||h>14)?b : c; }
 
