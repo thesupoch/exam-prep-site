@@ -9,8 +9,10 @@
 </style>
 </head>
 <body>
-<div class="scenery" aria-hidden="true"><svg class="orbits" id="orbits" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 1000"></svg>
-<div class="ruler"></div><div class="vtext r">ЕМТИХАН АЛДЫНДА</div><div class="vtext l">ПОДГОТОВКА К СЕССИИ</div></div>
+<div class="scenery" aria-hidden="true"><div class="trunks"></div>
+<svg class="firs l" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><defs><symbol id="fir" viewBox="0 0 300 400"><path d="M150 0 40 130h50L10 240h60L-20 380h340L230 240h60L210 130h50z" class="fg"/><path d="M150 4 70 100q40 18 80-4 40 22 80 4z" class="fs"/><path d="M90 140 40 210q50 14 110-6 60 20 110 6l-50-70q-60 22-120 0z" class="fs"/><path d="M60 260 0 340q80 16 150-6 70 22 150 6l-60-80q-90 26-180 0z" class="fs"/></symbol></defs><use href="#fir"/></svg>
+<svg class="firs r" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><use href="#fir"/></svg>
+<svg class="drift" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60C80 30 140 70 220 52s150-36 240-8 150 30 230 10 170-40 260-14 160 34 250 8 140-24 240-4V120H0z" class="d1"/><path d="M0 84c120-14 220 10 340 0s240-22 380-6 260 18 400 0 220-6 320 8V120H0z" class="d2"/></svg></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="lights" id="lights" aria-hidden="true"></div>
 <div class="shell">
@@ -56,9 +58,9 @@ function renderProgress(){
 }
 /* ---------- тема ---------- */
 (function(){
-  let t=null; try{ t=localStorage.getItem('tgp-theme-v3'); }catch(e){} t = t || 'dark';
+  let t=null; try{ t=localStorage.getItem('tgp-theme-v2'); }catch(e){} t = t || 'light';
   document.documentElement.dataset.theme = t;
-  $('#theme').onclick = () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; try{ localStorage.setItem('tgp-theme-v3',n); }catch(e){} };
+  $('#theme').onclick = () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=n; try{ localStorage.setItem('tgp-theme-v2',n); }catch(e){} };
 })();
 $('#reset').onclick = () => { if(confirm('Сбросить все отметки «Знаю / Повторить»?')){ prog={}; saveProg(); route(); } };
 
@@ -351,8 +353,8 @@ function pageHome(){
   const testsTotal=TESTS.reduce((s,x)=>s+x.qs.length,0);
   newWarm();
   app.innerHTML = `<section class="hero2">
-    <div><h1 class="mark">Сессия</h1><p class="sub">Подготовка к экзаменам: шесть предметов</p>
-      <p class="lead">Билеты с ответами по теории государства и права, английскому и казахскому, тесты по политологии, ОЭПЗ и ИКТ, конспект лекций и шпаргалки для печати. Интернет не нужен, прогресс остаётся в вашем браузере.</p>
+    <div><h1>Четыре экзамена. Один сайт.</h1>
+      <p class="lead">Билеты с готовыми ответами по теории государства и права, тесты по политологии, ОЭПЗ и ИКТ и конспекты лекций. Интернет не нужен, прогресс остаётся в вашем браузере.</p>
       <div class="row"><a class="btn primary big" href="#/tests">Пройти экзамен на 40 вопросов</a><a class="btn big" href="#/train/random">Случайный билет</a></div>
       <p class="facts">${total} вопроса к билетам, ${testsTotal} тестовых вопросов, 15 лекций конспекта.</p></div>
     <div class="sheet" id="warm" aria-live="polite">${warmHTML()}</div>
@@ -418,19 +420,6 @@ function pageDept(n){
     timerH=setInterval(()=>{ const s=Math.round((timerEnd-Date.now())/1000); timer.textContent=fmt(s); timer.classList.toggle('late',s<0); },250); };
 }
 
-/* ---------- окружности постера ---------- */
-(function(){
-  const C=[[210,330,330],[640,420,190],[1010,560,300],[1330,820,260],[1500,260,210],[420,860,150]];
-  let s='';
-  C.forEach(([x,y,r])=>{ s+=`<circle cx="${x}" cy="${y}" r="${r}"/>`; });
-  for(let i=0;i<C.length;i++) for(let j=i+1;j<C.length;j++){
-    const [x0,y0,r0]=C[i],[x1,y1,r1]=C[j], dx=x1-x0, dy=y1-y0, d=Math.hypot(dx,dy);
-    if(d>r0+r1||d<Math.abs(r0-r1)||!d) continue;
-    const a=(r0*r0-r1*r1+d*d)/(2*d), h=Math.sqrt(Math.max(0,r0*r0-a*a)), mx=x0+a*dx/d, my=y0+a*dy/d;
-    [[mx+h*dy/d,my-h*dx/d],[mx-h*dy/d,my+h*dx/d]].forEach(([px,py])=>{ s+=`<circle class="dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5"/>`; });
-  }
-  const o=document.getElementById('orbits'); if(o) o.innerHTML=s;
-})();
 /* ---------- гирлянда и снег ---------- */
 (function(){
   const NS='http://www.w3.org/2000/svg', COL=['#ff4d5e','#ffb02e','#ffe15a','#4fd17a','#46b7ff','#c86bff','#ff7ac2'];
@@ -457,14 +446,14 @@ function pageDept(n){
 
   const cv=document.getElementById('snow'), cx=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W,H,D,fl=[];
-  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(46,innerWidth/30)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.8+Math.random()*2.2)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.45+Math.random()*.5})); }
+  function size(){ D=Math.min(2,devicePixelRatio||1); W=cv.width=innerWidth*D; H=cv.height=innerHeight*D; const n=Math.round(Math.min(90,innerWidth/14)); fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.8+Math.random()*2.2)*D,v:(.25+Math.random()*.8)*D,p:Math.random()*6.28,o:.45+Math.random()*.5})); }
   size(); addEventListener('resize',size);
   function draw(){
     cx.clearRect(0,0,W,H);
     const dark=document.documentElement.dataset.theme==='dark';
     for(const f of fl){
-      const L=f.r*2.6; cx.save(); cx.translate(f.x,f.y); cx.rotate(f.p*1.7); cx.beginPath(); cx.fillStyle=dark?`rgba(70,160,255,${f.o})`:`rgba(30,90,190,${f.o*.8})`; cx.moveTo(0,-L); cx.lineTo(L*.42,0); cx.lineTo(0,L*.55); cx.lineTo(-L*.3,-L*.1); cx.closePath(); cx.fill(); cx.restore();
-      if(!still){ f.p+=.01; f.y+=f.v*.45; f.x+=Math.sin(f.p)*.45*D; if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; } }
+      cx.beginPath(); cx.fillStyle=`rgba(255,255,255,${f.o})`; cx.arc(f.x,f.y,f.r,0,6.283); cx.fill();
+      if(!still){ f.p+=.01; f.y+=f.v; f.x+=Math.sin(f.p)*.45*D; if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; } }
     }
     if(!still) requestAnimationFrame(draw);
   }
