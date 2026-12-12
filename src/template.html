@@ -201,6 +201,7 @@ function pageSearch(params){
     questions.forEach(q=>{ const txt=(q.title+' '+q.a.join(' ')).replace(/<[^>]+>/g,''); const i=txt.toLowerCase().indexOf(low);
       if(i>=0) out.push(`<a class="res" href="#/q/${q.id}"><small>Ответ · ${q.id} · лекция ${q.lec}</small><b>${mark(esc(q.title),re)}</b><div>${mark(esc(snip(txt,i)),re)}</div></a>`); });
     dept.forEach(tk=>tk.q.forEach((q,j)=>{ const i=q.ru.toLowerCase().indexOf(low); if(i>=0) out.push(`<a class="res" href="#/dept/${tk.n}"><small>Билет кафедры № ${tk.n}, вопрос ${j+1}</small><b>${mark(esc(q.ru),re)}</b></a>`); }));
+    kaz.forEach(tk=>{ [...tk.q, tk.text, ...tk.tasks].forEach((q,j)=>{ const s=(q.kz||q.title)+' '+(q.ru||q.titleRu); if(s.toLowerCase().includes(low)) out.push(`<a class="res" href="#/kaz/${tk.n}"><small>Қазақ тілі, билет № ${tk.n}</small><b lang="kk">${esc((q.kz||q.title).slice(0,140))}</b><small>${esc((q.ru||q.titleRu).slice(0,140))}</small></a>`); }); });
     eng.forEach(tk=>tk.tasks.forEach((q,j)=>{ if((q.en+' '+q.ru).toLowerCase().includes(low)) out.push(`<a class="res" href="#/eng/${tk.n}"><small>Английский, билет № ${tk.n}, задание ${j+1}</small><b lang="en">${esc(q.en.length>140?q.en.slice(0,138)+'…':q.en)}</b><small>${esc(q.ru.length>140?q.ru.slice(0,138)+'…':q.ru)}</small></a>`); }));
     let cnt=0;
     lectures.forEach((l,li)=>l.paras.forEach((p,pi)=>{ if(cnt>60) return; const txt=p.k==='ul'?p.items.join(' • '):((p.lead||'')+' '+(p.t||'')); const i=txt.toLowerCase().indexOf(low);
@@ -380,7 +381,7 @@ const dept = DATA.dept;
 const DK = (n,j) => `D${n}.${j+1}`;
 const deptStatus = t => [0,1,2].filter(j=>prog[DK(t.n,j)]==='known').length;
 function ticketTabs(cur){
-  return `<div class="switch noprint"><a href="#/tickets" class="${cur==='dept'?'on':''}">Билеты кафедры (${dept.length})</a><a href="#/tickets/own" class="${cur==='own'?'on':''}">Тренировочные (${tickets.length})</a><a href="#/eng" class="${cur==='eng'?'on':''}">Английский (${eng.length})</a></div>`;
+  return `<div class="switch noprint"><a href="#/tickets" class="${cur==='dept'?'on':''}">Билеты кафедры (${dept.length})</a><a href="#/tickets/own" class="${cur==='own'?'on':''}">Тренировочные (${tickets.length})</a><a href="#/eng" class="${cur==='eng'?'on':''}">Английский (${eng.length})</a><a href="#/kaz" class="${cur==='kaz'?'on':''}">Қазақ тілі (${kaz.length})</a></div>`;
 }
 function pageDeptList(){
   app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
@@ -511,6 +512,42 @@ function pageEng(n){
   });
 }
 
+/* ---------- казахский язык: билеты ---------- */
+const kaz = DATA.kaz;
+const KK = (n,j) => `K${n}.${j}`;
+const kazStatus = t => [0,1,2].filter(j=>prog[KK(t.n,j)]==='known').length;
+const kbi = (kz, ru) => `<div class="bi1"><div class="en" lang="kk">${kz}</div><div class="tr">${ru}</div></div>`;
+const kmark = key => { const m=prog[key]; return `<div class="mark noprint"><button class="btn ok ${m==='known'?'on':''}" data-mark="${key}" data-v="known">✓ Знаю</button><button class="btn warn ${m==='review'?'on':''}" data-mark="${key}" data-v="review">↻ Повторить</button></div>`; };
+function pageKazList(){
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
+    <div class="row noprint" style="margin:0"><a class="btn primary" href="#/kaz/${1+Math.floor(Math.random()*kaz.length)}">Случайный билет</a></div></div>
+  ${ticketTabs('kaz')}
+  <p class="lead">«Қазақ тілі І», 17 экзаменационных билетов кафедры филологии. В каждом: два теоретических вопроса и текст с тремя заданиями. Сначала казахский оригинал, ниже перевод; ответы — на казахском с переводом.</p>
+  <div class="grid">${kaz.map(t=>{ const k=kazStatus(t); return `<a class="ticket ${k===3?'done':''}" href="#/kaz/${t.n}">
+    <div class="no"><span>Билет № ${t.n}</span><span class="st">${k===3?'✓ готов':k+' из 3'}</span></div>
+    <ol class="bi">${t.q.map(q=>`<li><span class="en2" lang="kk">${esc(q.kz)}</span><span class="tr2">${esc(q.ru)}</span></li>`).join('')}<li><span class="en2" lang="kk">Мәтін: «${esc(t.text.title)}»</span><span class="tr2">Текст «${esc(t.text.titleRu)}» и три задания</span></li></ol></a>`; }).join('')}</div>`;
+}
+function pageKaz(n){
+  const t=kaz[n-1]; if(!t) return pageKazList();
+  const theory = (q,j) => `<article class="q"><header><h3 lang="kk"><span style="color:var(--brass)">${j+1}.</span> ${esc(q.kz)}</h3><span class="tag">Теория</span></header>
+    <p class="tr trq">${esc(q.ru)}</p>
+    <details class="ans"><summary>Жауап · Ответ</summary><div class="body">${q.ans.map(a=>kbi(a.kz,a.ru)).join('')}</div></details>${kmark(KK(n,j))}</article>`;
+  app.innerHTML = `<div class="crumbs"><a href="#/kaz">Қазақ тілі: билеты</a> › № ${n}</div>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Билет № ${n}</h1>
+    <div class="row noprint" style="margin:0"><a class="btn" href="#/kaz/${Math.max(1,n-1)}" aria-label="Предыдущий билет">←</a><a class="btn" href="#/kaz/${Math.min(kaz.length,n+1)}" aria-label="Следующий билет">→</a>
+    <a class="btn primary" href="#/kaz/${1+Math.floor(Math.random()*kaz.length)}">Другой</a></div></div>
+  <p class="lead">Отвечать на экзамене нужно по-казахски, перевод — для понимания.</p>
+  ${t.q.map(theory).join('')}
+  <article class="q"><header><h3 lang="kk"><span style="color:var(--brass)">3.</span> Тапсырма. Мәтін: «${esc(t.text.title)}»</h3><span class="tag">Текст</span></header>
+    <p class="tr trq">Задание. Текст «${esc(t.text.titleRu)}»</p>
+    <p class="kztext" lang="kk">${esc(t.text.kz)}</p>
+    <details class="ans"><summary>Перевод текста</summary><div class="body"><p>${esc(t.text.ru)}</p></div></details>
+    <h4 style="margin:18px 0 6px">Мәтінге байланысты сұрақтар · Вопросы к тексту</h4>
+    ${t.tasks.map((x,i)=>`<div class="kztask"><p lang="kk"><b>${i+1}.</b> ${esc(x.kz)}</p><p class="tr trq">${esc(x.ru)}</p>
+      <details class="ans"><summary>${i===2?'Үлгі · Образец':'Жауап · Ответ'}</summary><div class="body">${kbi(x.ans.kz,x.ans.ru)}${i===2?'<p class="hint">Перескажите своими словами и подставьте свои детали. Объём эссе — 100–120 слов.</p>':''}</div></details></div>`).join('')}
+    ${kmark(KK(n,2))}</article>`;
+}
+
 /* ---------- шпаргалки для печати ---------- */
 const CRIB_SRC = [
   ['dept','ТГП: билеты кафедры (30)'],
@@ -520,6 +557,8 @@ const CRIB_SRC = [
   ['ict','ИКТ: вопрос → ответ'],
   ['eng','Английский: теория и упражнения'],
   ['engtalk','Английский: устные темы'],
+  ['kaz','Казахский: теория и ответы'],
+  ['kazess','Казахский: эссе и диалоги'],
 ];
 const CRIB_SIZE = { pocket:[60,85,'Карман 6 × 8,5 см'], a7:[74,105,'А7 · 7,4 × 10,5 см'], a6:[105,148,'А6 · 10,5 × 14,8 см'] };
 let crib = { src:'dept', size:'pocket', font:6, cols:2, brief:1, from:1, to:99 };
@@ -567,6 +606,13 @@ function cribItems(){
         }
       });
     });
+  } else if (crib.src==='kaz'){
+    kaz.forEach(t => { if(!inRange(t.n)) return;
+      t.q.forEach((q,j) => out.push({ h:`${t.n}.${j+1}`, t:esc(q.kz), p:pts(q.ans.map(a=>a.kz)) }));
+      out.push({ h:`${t.n}.3`, t:'«'+esc(t.text.title)+'»', p:t.tasks.slice(0,2).map((x,i)=>`${i+1}) ${x.ans.kz}`) });
+    });
+  } else if (crib.src==='kazess'){
+    kaz.forEach(t => { if(!inRange(t.n)) return; const x=t.tasks[2]; out.push({ h:`${t.n}.3`, t:esc(x.kz), txt:x.ans.kz.replace(/<br>/g,' ') }); });
   } else if (crib.src==='engtalk'){
     eng.forEach(t => { if(!inRange(t.n)) return;
       t.tasks.forEach((q,j) => { if (q.k==='talk' && q.text) out.push({ h:`${t.n}.${j+1}`, t:esc(q.en), txt:esc(q.text.en) }); });
@@ -622,7 +668,7 @@ function cribLayout(host){
 }
 function pageCribs(){
   const opt = (v,l,cur) => `<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`;
-  const ranged = ['dept','own','eng','engtalk'].includes(crib.src);
+  const ranged = ['dept','own','eng','engtalk','kaz','kazess'].includes(crib.src);
   app.innerHTML = `<h1>Шпаргалки</h1>
   <p class="lead">Мелкий шрифт, карточки нужного размера, линии отреза. Настройте, посмотрите предпросмотр и печатайте на А4 — каждую карточку вырежьте по пунктиру.</p>
   <div class="crib-ui card">
@@ -636,7 +682,6 @@ function pageCribs(){
   </div>
   <div class="crib-bar noprint"><span id="cribInfo"></span>
     <span class="crib-zoom">${[['fit','Вся страница'],['1','Реальный размер'],['2','Крупно ×2']].map(([v,l])=>`<button class="btn ${v==='fit'?'on':''}" data-z="${v}">${l}</button>`).join('')}</span>
-    <button class="btn" id="cribTab">Открыть в новой вкладке</button>
     <button class="btn primary" id="cribPrint">Печатать</button></div>
   <p class="hint">Совет: при печати выберите масштаб 100% (не «по размеру страницы») и отключите колонтитулы — тогда размер карточки совпадёт с указанным. Шрифт 5–6 pt читается, мельче — только при хорошей печати.</p>
   <div class="crib-view" id="cribView"><div class="crib-pages" id="cribPages"></div></div>`;
@@ -656,49 +701,8 @@ function pageCribs(){
     const done = () => { out.remove(); document.documentElement.classList.remove('crib-print'); removeEventListener('afterprint', done); };
     addEventListener('afterprint', done); print(); setTimeout(()=>{ if(document.getElementById('cribOut')) done(); }, 1500);
   };
-  $('#cribTab').onclick = () => cribOpenTab(host.innerHTML, $('#cribInfo').textContent);
   addEventListener('resize', applyZoom);
   render();
-}
-// Предпросмотр в отдельной вкладке: листы в реальном размере, увеличение и печать оттуда же.
-function cribOpenTab(pagesHtml, info){
-  const w = window.open('', '_blank');
-  if (!w){ alert('Браузер не дал открыть новую вкладку. Разрешите всплывающие окна для этого сайта и нажмите ещё раз.'); return; }
-  const css = [...document.styleSheets].flatMap(s => { try{ return [...s.cssRules]; }catch(e){ return []; } })
-    .filter(r => /crib-(card|page)/.test(r.selectorText || '')).map(r => r.cssText).join('\n');
-  w.document.open();
-  w.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=840">
-<title>Шпаргалки — предпросмотр</title>
-<style>${css}
-html,body{margin:0;background:#5d6672}
-.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#1f2329;color:#fff;font:16px/1.3 system-ui,sans-serif}
-.bar b{margin-right:auto}
-.bar button{font:inherit;padding:9px 16px;border-radius:999px;border:1px solid #59606a;background:#2c323a;color:#fff;cursor:pointer}
-.bar button.on{background:#fff;color:#111;border-color:#fff}
-.bar .go{background:#d33a3a;border-color:#d33a3a;font-weight:700}
-.pages{display:grid;gap:18px;justify-content:center;width:max-content;margin:0 auto;padding:18px}
-.crib-page{box-shadow:0 6px 20px rgba(0,0,0,.35)}
-@page{size:A4;margin:0}
-@media print{
-  .bar{display:none}
-  html,body{background:#fff}
-  .pages{display:block;padding:0;margin:0;zoom:1!important}
-  .crib-page{box-shadow:none;break-after:page}
-  .crib-page:last-child{break-after:auto}
-}
-</style></head><body>
-<div class="bar"><b>${info}</b>
-<button data-z="1" class="on">100%</button><button data-z="1.5">150%</button><button data-z="2">200%</button>
-<button class="go" onclick="print()">Печатать</button></div>
-<div class="pages" id="pages">${pagesHtml}</div>
-<script>
-document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
-  document.getElementById('pages').style.zoom = b.dataset.z;
-  document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b));
-});
-<\/script></body></html>`);
-  w.document.close();
 }
 function plural(n,a,b,c){ const m=n%10, h=n%100; return m===1&&h!==11?a : m>=2&&m<=4&&(h<12||h>14)?b : c; }
 
@@ -708,7 +712,7 @@ function route(){
   const raw=location.hash.replace(/^#\/?/,''); const [pathPart,qs]=raw.split('?'); const params=new URLSearchParams(qs||'');
   const [seg,arg]=pathPart.split('/');
   document.body.classList.toggle('home', !seg);
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng'||seg==='kaz')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
   switch(seg){
     case 'tickets': arg==='own'?pageTickets():pageDeptList(); break;
     case 'dept': pageDept(+arg||1); break;
@@ -720,6 +724,7 @@ function route(){
     case 'notes': pageNotes(arg, params.has('p')?+params.get('p'):null); break;
     case 'search': pageSearch(params); break;
     case 'cribs': pageCribs(); break;
+    case 'kaz': +arg ? pageKaz(+arg) : pageKazList(); break;
     case 'tests': {
       const m=/^(exam|practice)-(\w+)$/.exec(arg||'');
       if(m) startTest(m[2], m[1]); else if(arg==='run') pageRun(); else if(arg==='result') pageResult(); else pageTests();

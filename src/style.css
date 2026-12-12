@@ -653,3 +653,8 @@ input[type=search],input[type=text],select{background:var(--surf);border:1px sol
 .lbl-s{display:none}
 @media (max-width:820px){nav.tabs a.hide-m{display:none}.lbl-l{display:none}.lbl-s{display:inline}}
 @media (max-width:820px){.crib-ui{grid-template-columns:1fr 1fr;padding:14px}.crib-ui label:first-child{grid-column:1/-1}}
+
+/* казахский: текст билета */
+.kztext{margin:10px 0 6px;padding:12px 14px;border-radius:12px;background:var(--pal-fill);line-height:1.65;font-size:15.5px}
+.kztask{padding:10px 0;border-top:1px dashed var(--line)}
+.kztask p{margin:0}

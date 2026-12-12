@@ -118,8 +118,10 @@ const dept = deptRu.map((t,i) => ({ n:i+1, q:t.map(([ru,ids,kw],j) => {
 }) }));
 console.log('билеты кафедры', dept.length);
 const eng = require('./eng_build.js')();
+const kaz = require('./kaz_build.js')();
+console.log('казахский', kaz.length);
 console.log('английский', eng.length);
-const data = { lectures, questions, tickets, partName, tests, dept, eng };
+const data = { lectures, questions, tickets, partName, tests, dept, eng, kaz };
 const tpl = fs.readFileSync(path.join(__dirname,'template.html'),'utf8');
 const css = fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
 const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__DATA__*/null', () => JSON.stringify(data));
