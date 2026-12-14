@@ -9,6 +9,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="morphf"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter></svg>
 <div class="scenery" aria-hidden="true"><div class="trunks"></div>
 <svg class="firs l" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><defs><symbol id="fir" viewBox="0 0 300 400"><path d="M150 0 40 130h50L10 240h60L-20 380h340L230 240h60L210 130h50z" class="fg"/><path d="M150 4 70 100q40 18 80-4 40 22 80 4z" class="fs"/><path d="M90 140 40 210q50 14 110-6 60 20 110 6l-50-70q-60 22-120 0z" class="fs"/><path d="M60 260 0 340q80 16 150-6 70 22 150 6l-60-80q-90 26-180 0z" class="fs"/></symbol></defs><use href="#fir"/></svg>
 <svg class="firs r" viewBox="0 0 300 400" preserveAspectRatio="xMinYMax meet"><use href="#fir"/></svg>
@@ -359,9 +360,9 @@ function pageHome(){
   const testsTotal=TESTS.reduce((s,x)=>s+x.qs.length,0);
   newWarm();
   app.innerHTML = `<section class="hero2">
-    <div><h1>Билеты и тесты к зимней сессии</h1>
+    <div><h1 aria-label="Билеты и тесты к зимней сессии по шести предметам">Билеты и тесты<br>по <span class="morph" aria-hidden="true"><span>политологии</span><span></span></span></h1>
       <p class="lead">Шесть предметов: билеты с ответами по теории государства и права, английскому и казахскому, тесты по политологии, ОЭПЗ и ИКТ, конспект лекций и шпаргалки для печати. Работает без интернета, прогресс хранится в вашем браузере.</p>
-      <div class="row"><a class="btn primary big" href="#/tests">Пройти экзамен на 40 вопросов</a><a class="btn big" href="#/train/random">Случайный билет</a></div>
+      <div class="row"><a class="btn primary big snowbtn" href="#/tests"><canvas aria-hidden="true"></canvas><span>Пройти экзамен на 40 вопросов</span></a><a class="btn big" href="#/train/random">Случайный билет</a></div>
       <p class="facts">${dept.length+tickets.length+eng.length+kaz.length} билетов, ${testsTotal} тестовых вопросов, 15 лекций конспекта.</p></div>
     <div class="sheet" id="warm" aria-live="polite">${warmHTML()}</div>
   </section>
@@ -742,6 +743,7 @@ function route(){
   if(!(seg==='notes'&&params.has('p'))&&seg!=='notes') window.scrollTo(0,0);
   app.classList.remove('enter'); if(!seg){ void app.offsetWidth; app.classList.add('enter'); }
   if(!seg) countUp();
+  fxAfterRender();
 }
 addEventListener('hashchange', route);
 
@@ -777,6 +779,86 @@ function countUp(){
     if(document.startViewTransition && !reduceMotion()) document.startViewTransition(flip); else flip();
   };
 })();
+/* ---------- эффекты по мотивам Originkit ---------- */
+function fxAfterRender(){ startMorph(); startSnowBtn(); scrambleTicket(); }
+
+/* Text Morph: слова перетекают друг в друга через размытие и порог (SVG-фильтр) */
+const MORPH_WORDS=['политологии','ТГП','ОЭПЗ','ИКТ','английскому','казахскому'];
+let morphRun=0;
+function startMorph(){
+  const box=document.querySelector('.morph'); if(!box) return;
+  const run=++morphRun;
+  if(reduceMotion()){ box.firstElementChild.textContent='шести предметам'; return; }
+  const [a,b]=box.children; let i=0, t0=null, phase='hold', holdUntil=performance.now()+2200;
+  const MORPH=900;
+  const set=(f)=>{ // f: 0 → только a, 1 → только b
+    const bf=Math.max(f,0.0001), af=Math.max(1-f,0.0001);
+    b.style.filter=`blur(${Math.min(8/bf-8,100)}px)`; b.style.opacity=Math.pow(bf,.4);
+    a.style.filter=`blur(${Math.min(8/af-8,100)}px)`; a.style.opacity=Math.pow(af,.4);
+  };
+  a.textContent=MORPH_WORDS[0]; b.textContent=MORPH_WORDS[1]; set(0);
+  const tick=now=>{
+    if(run!==morphRun||!box.isConnected) return;
+    if(document.hidden){ holdUntil=now+600; requestAnimationFrame(tick); return; }
+    if(phase==='hold'){ if(now>=holdUntil){ phase='morph'; t0=now; box.classList.add('m'); } }
+    else { const f=Math.min(1,(now-t0)/MORPH); set(f);
+      if(f>=1){ i=(i+1)%MORPH_WORDS.length; a.textContent=MORPH_WORDS[i]; b.textContent=MORPH_WORDS[(i+1)%MORPH_WORDS.length]; set(0); box.classList.remove('m'); phase='hold'; holdUntil=now+2200; } }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* Starfield Button: снег внутри кнопки, при наведении валит сильнее */
+function startSnowBtn(){
+  const btn=document.querySelector('.snowbtn'); if(!btn) return;
+  const cv=btn.querySelector('canvas'), cx=cv.getContext('2d'); let W,H,D, fl=[], speed=0, target=0, raf=0;
+  const size=()=>{ D=Math.min(2,devicePixelRatio||1); W=cv.width=btn.offsetWidth*D; H=cv.height=btn.offsetHeight*D;
+    fl=Array.from({length:28},()=>({x:Math.random()*W,y:Math.random()*H,r:(.6+Math.random()*1.4)*D,v:.5+Math.random(),o:.35+Math.random()*.5})); };
+  const draw=()=>{ cx.clearRect(0,0,W,H); fl.forEach(f=>{ cx.beginPath(); cx.fillStyle=`rgba(255,255,255,${f.o})`; cx.arc(f.x,f.y,f.r,0,6.283); cx.fill(); }); };
+  const loop=()=>{ speed+=(target-speed)*.08;
+    fl.forEach(f=>{ f.y+=f.v*speed*D; f.x+=Math.sin((f.y+f.v*40)/18)*.25*speed*D; if(f.y>H+3){ f.y=-3; f.x=Math.random()*W; } });
+    draw(); if(speed>.02||target>0) raf=requestAnimationFrame(loop); else raf=0; };
+  const go=v=>{ target=v; if(!raf&&!reduceMotion()) raf=requestAnimationFrame(loop); };
+  size(); draw();
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine){ btn.addEventListener('pointerenter',()=>go(1.6)); btn.addEventListener('pointerleave',()=>go(0)); }
+  btn.addEventListener('focus',()=>go(1.6)); btn.addEventListener('blur',()=>go(0));
+  btn.addEventListener('pointerdown',()=>{ go(2.4); setTimeout(()=>go(fine&&btn.matches(':hover')?1.6:0),500); });
+}
+
+/* Scramble Text: номер билета перебирает цифры и собирается слева направо */
+function scrambleTicket(){
+  const h=app.querySelector('h1'); if(!h) return; const m=/^Билет № (\d+)$/.exec(h.textContent.trim()); if(!m||reduceMotion()) return;
+  const num=m[1]; h.setAttribute('aria-label', h.textContent.trim());
+  h.innerHTML='Билет № <span class="scr" aria-hidden="true"></span>'; const s=h.querySelector('.scr');
+  const t0=performance.now(), DUR=520;
+  const tick=now=>{ const k=Math.min(1,(now-t0)/DUR), fixed=Math.floor(k*num.length+ (k>=1?1:0));
+    s.textContent=[...num].map((c,i)=> i<fixed?c:String(Math.floor(Math.random()*10))).join('');
+    if(k<1&&s.isConnected) requestAnimationFrame(tick); else s.textContent=num; };
+  requestAnimationFrame(tick);
+}
+
+/* Dice Roll: «Случайный билет» и «Другой» сначала бросают кубик */
+const DIE_FACES={1:[0,0],2:[0,-90],6:[0,-180],5:[0,90],3:[-90,0],4:[90,0]};
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+let rolling=false;
+document.addEventListener('click', e=>{
+  const a=e.target.closest('a.btn'); if(!a) return;
+  const label=a.textContent.trim(); if(label!=='Случайный билет'&&label!=='Другой') return;
+  if(reduceMotion()||e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
+  e.preventDefault(); if(rolling) return; rolling=true;
+  const href=a.getAttribute('href'); const n=+(/(\d+)$/.exec(href)||[])[1]||0;
+  const face=n?((n-1)%6)+1:1+Math.floor(Math.random()*6), [rx,ry]=DIE_FACES[face];
+  const ov=document.createElement('div'); ov.className='dice-ov'; ov.setAttribute('aria-hidden','true');
+  ov.innerHTML='<div class="die">'+[1,2,3,4,5,6].map(f=>`<i class="f${f}">${[1,2,3,4,5,6,7,8,9].map(p=>`<b${PIPS[f].includes(p)?' class="on"':''}></b>`).join('')}</i>`).join('')+'</div><p>'+(n?'Билет № '+n:'Случайный билет')+'</p>';
+  document.body.appendChild(ov);
+  const die=ov.querySelector('.die'), sx=(Math.random()<.5?-1:1)*720, sy=(Math.random()<.5?-1:1)*720;
+  ov.animate([{opacity:0},{opacity:1}],{duration:160,fill:'forwards'});
+  die.animate([{transform:`translateY(-40px) rotateX(${rx+sx+40}deg) rotateY(${ry+sy-30}deg)`},{transform:`translateY(0) rotateX(${rx}deg) rotateY(${ry}deg)`}],
+    {duration:780,easing:'cubic-bezier(0.2,0.9,0.25,1.08)',fill:'forwards'});
+  setTimeout(()=>ov.classList.add('done'),700);
+  setTimeout(()=>{ location.hash=href; ov.animate([{opacity:1},{opacity:0}],{duration:200,easing:'cubic-bezier(0.3,0,0.6,0.6)',fill:'forwards'}).onfinish=()=>{ ov.remove(); rolling=false; }; },1050);
+});
 renderProgress(); route();
 </script>
 </body>
