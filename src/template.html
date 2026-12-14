@@ -33,8 +33,7 @@
 </aside>
 <main id="app"></main>
 </div>
-<footer class="noprint">Билеты и ответы составлены по лекциям курса «Теория государства и права» (15 лекций). Темы, которых нет в тексте конспекта, помечены — сверяйте их с учебником. Тесты по политологии, ОЭПЗ и ИКТ составлены по присланным конспектам. Прогресс хранится только в вашем браузере.
-  <button class="btn" id="reset" style="margin-left:8px;padding:4px 10px;font-size:12px">Сбросить отметки «Знаю»</button></footer>
+<footer class="noprint">Ответы по теории государства и права составлены по лекциям курса (15 лекций); темы, которых нет в конспекте, помечены — сверяйте их с учебником. Тесты по политологии, ОЭПЗ и ИКТ составлены по присланным конспектам. Ответы к английскому и казахскому написаны с помощью ИИ и преподавателем не проверены. Прогресс хранится только в вашем браузере.<button class="btn" id="reset" style="margin-left:8px;padding:4px 10px;font-size:12px">Сбросить отметки «Знаю»</button></footer>
 
 
 <script>
@@ -321,8 +320,8 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='ArrowRight') goTo(ex.cur+1); else if(e.key==='ArrowLeft') goTo(ex.cur-1);
 });
 
-const SC = {tgp:['#c42a31','#fff'], pol:['#2e7d4f','#fff'], eco:['#d49a1f','#1f2a36'], ict:['#3f7fd0','#fff']};
-const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ'};
+const SC = {tgp:['#c42a31','#fff'], pol:['#2e7d4f','#fff'], eco:['#d49a1f','#1f2a36'], ict:['#3f7fd0','#fff'], eng:['#7b4fa8','#fff'], kaz:['#0c8f9c','#fff']};
+const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ', eng:'ENG', kaz:'ҚАЗ'};
 const scStyle = id => `--sc:${SC[id][0]};--sci:${SC[id][1]}`;
 const monoHTML = id => `<span class="mono"${id==='eco'?' style="font-size:13px"':''}>${MONO[id]}</span>`;
 function subjTile(s, hist){
@@ -332,6 +331,13 @@ function subjTile(s, hist){
     <p class="smeta">${best!==null?`Лучший результат на экзамене: ${best}%. Сдано: ${list.length}`:'Экзамен ещё не сдавали'}</p>
     <div class="row"><a class="btn ink" href="#/tests/exam-${s.id}">Экзамен ${Math.min(EXAM_N,s.qs.length)}</a><a class="btn ghost" href="#/tests/practice-${s.id}">Тренировка</a></div>
     ${hist&&list.length?`<ul class="hist">${list.slice(-3).reverse().map(x=>`<li>${dt(x.d)}: ${x.score} из ${x.n} (${x.pct}%, ${grade(x.pct)})</li>`).join('')}</ul>`:''}</article>`;
+}
+function langTile(id, name, list, pre, href){
+  const n=list.length*3, k=list.reduce((a,t)=>a+[0,1,2].filter(j=>prog[pre+t.n+'.'+j]==='known').length,0);
+  return `<article class="subject" style="${scStyle(id)}">${monoHTML(id)}<h3>${name}</h3>
+    <p class="snum">${list.length}<small>билетов с ответами</small></p>
+    <p class="smeta">Знаю ${k} из ${n} заданий</p><div class="bar"><i style="width:${Math.round(k/n*100)}%"></i></div>
+    <div class="row"><a class="btn ink" href="${href}">Билеты</a><a class="btn ghost" href="${href}/${1+Math.floor(Math.random()*list.length)}">Случайный билет</a></div></article>`;
 }
 let warm=null;
 function newWarm(){ const S=TESTS[Math.floor(Math.random()*TESTS.length)]; warm={sid:S.id, i:Math.floor(Math.random()*S.qs.length), ord:shuf([0,1,2,3]), a:null}; }
@@ -353,10 +359,10 @@ function pageHome(){
   const testsTotal=TESTS.reduce((s,x)=>s+x.qs.length,0);
   newWarm();
   app.innerHTML = `<section class="hero2">
-    <div><h1>Четыре экзамена. Один сайт.</h1>
-      <p class="lead">Билеты с готовыми ответами по теории государства и права, тесты по политологии, ОЭПЗ и ИКТ и конспекты лекций. Интернет не нужен, прогресс остаётся в вашем браузере.</p>
+    <div><h1>Билеты и тесты к зимней сессии</h1>
+      <p class="lead">Шесть предметов: билеты с ответами по теории государства и права, английскому и казахскому, тесты по политологии, ОЭПЗ и ИКТ, конспект лекций и шпаргалки для печати. Работает без интернета, прогресс хранится в вашем браузере.</p>
       <div class="row"><a class="btn primary big" href="#/tests">Пройти экзамен на 40 вопросов</a><a class="btn big" href="#/train/random">Случайный билет</a></div>
-      <p class="facts">${total} вопроса к билетам, ${testsTotal} тестовых вопросов, 15 лекций конспекта.</p></div>
+      <p class="facts">${dept.length+tickets.length+eng.length+kaz.length} билетов, ${testsTotal} тестовых вопросов, 15 лекций конспекта.</p></div>
     <div class="sheet" id="warm" aria-live="polite">${warmHTML()}</div>
   </section>
   <h2>Выберите предмет</h2>
@@ -366,6 +372,8 @@ function pageHome(){
       <p class="smeta">Ещё ${tickets.length} тренировочных билетов. Знаю ${known} из ${total} вопросов конспекта</p><div class="bar"><i style="width:${Math.round(known/total*100)}%"></i></div>
       <div class="row"><a class="btn ink" href="#/tickets">Билеты</a><a class="btn ghost" href="#/train/random">Случайный билет</a></div></article>
     ${TESTS.map(s=>subjTile(s,false)).join('')}
+    ${langTile('eng','Английский язык',eng,'E','#/eng')}
+    ${langTile('kaz','Қазақ тілі І',kaz,'K','#/kaz')}
   </div>
   <div class="strip">
     <div class="card"><h2>Ваш прогресс по теории государства и права</h2>
@@ -732,7 +740,7 @@ function route(){
     default: pageHome();
   }
   if(!(seg==='notes'&&params.has('p'))&&seg!=='notes') window.scrollTo(0,0);
-  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  app.classList.remove('enter'); if(!seg){ void app.offsetWidth; app.classList.add('enter'); }
   if(!seg) countUp();
 }
 addEventListener('hashchange', route);

@@ -702,3 +702,21 @@ summary{transition:color .2s var(--ease-color)}
   details::details-content,details>:not(summary){transition:none}
   details:not([open])>:not(summary){filter:none}
 }
+
+/* ===== frontend-design: доработка «Снежного леса» ===== */
+/* подарки: текст и кнопки не заходят под вертикальную ленту */
+.subject{padding-right:62px}
+.subject h3{padding-right:0}
+.subject .row{flex-wrap:wrap}
+.subject h3{hyphens:manual;overflow-wrap:normal}
+/* главная: шесть подарков ровной сеткой 3 × 2 */
+body.home .subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1100px){body.home .subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){body.home .subjects{grid-template-columns:1fr}}
+body.home #app.enter .subject:nth-child(6){animation-delay:300ms}
+/* монограммы из трёх букв латиницы и казахского */
+.subject .mono{letter-spacing:0}
+/* подвал читается поверх ёлок и сугроба */
+footer{line-height:1.55}
+footer::before{content:'';position:absolute;inset:-10px -14px;z-index:-1;border-radius:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+footer{isolation:isolate;max-width:72ch}
