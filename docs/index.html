@@ -666,6 +666,50 @@ input[type=search],input[type=text],select{background:var(--surf);border:1px sol
 .kztask{padding:10px 0;border-top:1px dashed var(--line)}
 .kztask p{margin:0}
 
+/* ===== Движение: токены Astryx + правила Animate UI ===== */
+:root{
+  /* Astryx: длительности и кривые */
+  --duration-fast:175ms; --duration-medium:410ms; --duration-exit:var(--duration-fast);
+  --ease-standard:cubic-bezier(0.24,1,0.4,1); --ease-exit:cubic-bezier(0.3,0,0.6,0.6);
+  /* Animate UI: кривые по роли */
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-soft:cubic-bezier(0.215,0.61,0.355,1); --ease-color:cubic-bezier(0.25,0.1,0.25,1);
+  interpolate-size:allow-keywords;
+}
+/* нажатие: 0.97 для кнопок, 0.985 для целых карточек; при наведении ничего не масштабируется */
+.btn,.opt,.iconbtn,nav.tabs a,.switch a,.pn,.crib-zoom .btn,.mark .btn{
+  transition:transform var(--duration-fast) var(--ease-out),background-color .2s var(--ease-color),border-color .2s var(--ease-color),color .2s var(--ease-color),box-shadow .2s var(--ease-color)}
+.btn:active,.opt:active:not(:disabled),.iconbtn:active,nav.tabs a:active,.switch a:active,.pn:active{transform:scale(.97);transition-duration:120ms}
+.ticket,.subject,.res,.links a{transition:transform var(--duration-fast) var(--ease-out),border-color .2s var(--ease-color),box-shadow .2s var(--ease-color),background-color .2s var(--ease-color)}
+.ticket:active,.subject:active,.res:active,.links a:active{transform:scale(.985);transition-duration:120ms}
+/* фокус с клавиатуры виден всегда */
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+/* вход страницы: короткое появление снизу (transition.reveal) */
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.enter{animation:page-in .3s var(--ease-out)}
+/* главная: карточки предметов по очереди */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.home #app.enter .subject{animation:rise .5s var(--ease-out) both}
+body.home #app.enter .subject:nth-child(2){animation-delay:60ms}
+body.home #app.enter .subject:nth-child(3){animation-delay:120ms}
+body.home #app.enter .subject:nth-child(4){animation-delay:180ms}
+body.home #app.enter .subject:nth-child(5){animation-delay:240ms}
+/* ответы раскрываются по высоте и проясняются (transition.disclosure + blur.disclosure) */
+details::details-content{block-size:0;overflow-y:clip;transition:block-size .35s var(--ease-soft),content-visibility .35s allow-discrete}
+details[open]::details-content{block-size:auto}
+details>:not(summary){transition:opacity .35s var(--ease-soft),filter .35s var(--ease-soft)}
+details:not([open])>:not(summary){opacity:0;filter:blur(2px)}
+summary{transition:color .2s var(--ease-color)}
+/* прогресс и выбранный ответ */
+.bar i{transition:width .55s var(--ease-standard)}
+/* смена темы: перелив вместо резкой смены */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:var(--ease-soft)}
+@media (prefers-reduced-motion:reduce){
+  .btn:active,.opt:active,.iconbtn:active,nav.tabs a:active,.switch a:active,.pn:active,.ticket:active,.subject:active,.res:active,.links a:active{transform:none}
+  #app.enter,body.home #app.enter .subject{animation:none}
+  details::details-content,details>:not(summary){transition:none}
+  details:not([open])>:not(summary){filter:none}
+}
+
 </style>
 </head>
 <body>
@@ -1392,6 +1436,8 @@ function route(){
     default: pageHome();
   }
   if(!(seg==='notes'&&params.has('p'))&&seg!=='notes') window.scrollTo(0,0);
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  if(!seg) countUp();
 }
 addEventListener('hashchange', route);
 
@@ -1404,6 +1450,29 @@ document.addEventListener('click', e=>{
   const c=e.target.closest('[data-card]');
   if(c){ const v=c.dataset.card; if(v!=='skip') prog[card]=v; saveProg(); card=nextCard(); pageCards(); }
 });
+/* ---------- движение (Animate UI: правила, Astryx: токены) ---------- */
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// числа на карточках предметов докручиваются до значения один раз за визит (spring.number: без перелёта)
+let counted = false;
+function countUp(){
+  if(counted) return; counted = true;
+  if(reduceMotion()) return;
+  document.querySelectorAll('.subject .snum').forEach(el=>{
+    const node=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue)); if(!node) return;
+    const to=+node.nodeValue.trim(); if(!to) return;
+    const t0=performance.now(), dur=900;
+    const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,4); node.nodeValue=String(Math.round(to*e)); if(k<1) requestAnimationFrame(step); };
+    node.nodeValue='0'; requestAnimationFrame(step);
+  });
+}
+// смена темы: плавный перелив всей страницы и поворот значка (transition.spin)
+(function(){
+  const btn=$('#theme'), flip=btn.onclick;
+  btn.onclick=()=>{
+    if(!reduceMotion()) btn.animate([{transform:'rotate(0)',filter:'blur(0)'},{transform:'rotate(180deg) scale(.5)',filter:'blur(2px)',offset:.5},{transform:'rotate(360deg)',filter:'blur(0)'}],{duration:300,easing:'cubic-bezier(0.23,1,0.32,1)'});
+    if(document.startViewTransition && !reduceMotion()) document.startViewTransition(flip); else flip();
+  };
+})();
 renderProgress(); route();
 </script>
 </body>

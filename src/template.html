@@ -732,6 +732,8 @@ function route(){
     default: pageHome();
   }
   if(!(seg==='notes'&&params.has('p'))&&seg!=='notes') window.scrollTo(0,0);
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  if(!seg) countUp();
 }
 addEventListener('hashchange', route);
 
@@ -744,6 +746,29 @@ document.addEventListener('click', e=>{
   const c=e.target.closest('[data-card]');
   if(c){ const v=c.dataset.card; if(v!=='skip') prog[card]=v; saveProg(); card=nextCard(); pageCards(); }
 });
+/* ---------- движение (Animate UI: правила, Astryx: токены) ---------- */
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// числа на карточках предметов докручиваются до значения один раз за визит (spring.number: без перелёта)
+let counted = false;
+function countUp(){
+  if(counted) return; counted = true;
+  if(reduceMotion()) return;
+  document.querySelectorAll('.subject .snum').forEach(el=>{
+    const node=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue)); if(!node) return;
+    const to=+node.nodeValue.trim(); if(!to) return;
+    const t0=performance.now(), dur=900;
+    const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,4); node.nodeValue=String(Math.round(to*e)); if(k<1) requestAnimationFrame(step); };
+    node.nodeValue='0'; requestAnimationFrame(step);
+  });
+}
+// смена темы: плавный перелив всей страницы и поворот значка (transition.spin)
+(function(){
+  const btn=$('#theme'), flip=btn.onclick;
+  btn.onclick=()=>{
+    if(!reduceMotion()) btn.animate([{transform:'rotate(0)',filter:'blur(0)'},{transform:'rotate(180deg) scale(.5)',filter:'blur(2px)',offset:.5},{transform:'rotate(360deg)',filter:'blur(0)'}],{duration:300,easing:'cubic-bezier(0.23,1,0.32,1)'});
+    if(document.startViewTransition && !reduceMotion()) document.startViewTransition(flip); else flip();
+  };
+})();
 renderProgress(); route();
 </script>
 </body>
