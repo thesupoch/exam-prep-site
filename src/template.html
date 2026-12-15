@@ -221,6 +221,8 @@ let tres={}; try{ tres=JSON.parse(localStorage.getItem(TKEY)||'{}'); }catch(e){}
 const saveT = () => { try{ localStorage.setItem(TKEY, JSON.stringify(tres)); }catch(e){} };
 const shuf = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const EXAM_N=40, EXAM_MIN=60, PRACT_N=20;
+const lecLbl = (sid, q) => TS[sid].secs ? 'раздел ' + q.lec : 'лекция ' + q.lec;
+const ordFor = q => shuf(q.o.map((_,i)=>i));
 const fmt = s => { const a=Math.abs(s); return (s<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); };
 const grade = p => p>=90?'отлично':p>=75?'хорошо':p>=50?'удовлетворительно':'неудовлетворительно';
 const dt = ms => new Date(ms).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+new Date(ms).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
@@ -230,7 +232,7 @@ function startTest(sid, mode){
   const S=TS[sid]; if(!S){ location.replace('#/tests'); return; }
   const n=Math.min(mode==='exam'?EXAM_N:PRACT_N, S.qs.length);
   const idx=shuf(S.qs.map((_,i)=>i)).slice(0,n);
-  ex={sid, mode, items:idx.map(qi=>({qi, ord:shuf([0,1,2,3]), a:null})), cur:0, t0:Date.now(), end:mode==='exam'?Date.now()+EXAM_MIN*60000:0, done:false};
+  ex={sid, mode, items:idx.map(qi=>({qi, ord:ordFor(S.qs[qi]), a:null})), cur:0, t0:Date.now(), end:mode==='exam'?Date.now()+EXAM_MIN*60000:0, done:false};
   onlyBad=false;
   if(location.hash==='#/tests/run') pageRun(); else location.replace('#/tests/run');
 }
@@ -259,7 +261,7 @@ function pageRun(){
   app.innerHTML = `<div class="crumbs"><a href="#/tests">Тесты</a> › ${esc(S.short)} › ${prac?'тренировка':'экзамен'}</div>
   <div class="exam" style="${scStyle(ex.sid)}">
    <div class="qcol"><h1>${prac?'Тренировка':'Экзамен'}: ${esc(S.name)}</h1>
-    <div class="card tq"><div class="qbar"><span>Вопрос ${ex.cur+1} из ${N}</span><span>лекция ${q.lec}</span></div>
+    <div class="card tq"><div class="qbar"><span>Вопрос ${ex.cur+1} из ${N}</span><span>${lecLbl(ex.sid,q)}</span></div>
      <div class="qbody"><h2 class="qtext">${esc(q.q)}</h2>
       <div class="opts">${it.ord.map((oi,k)=>`<button class="opt ${it.a===oi?'sel':''} ${locked&&oi===0?'right':''} ${locked&&it.a===oi&&oi!==0?'wrong':''}" data-opt="${oi}" ${locked?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
       ${locked?`<div class="expl ${it.a===0?'ok':'no'}">${it.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div>`:''}
@@ -301,7 +303,7 @@ function pageResult(){
   <h2>Разбор ответов</h2>
   <div class="row"><button class="btn ${onlyBad?'':'ok on'}" id="rall">Все вопросы (${N})</button><button class="btn ${onlyBad?'warn on':''}" id="rbad">Только ошибки (${bad})</button></div>
   ${list.length?list.map(({it,i,q})=>{ const st=it.a===null?'skip':(it.a===0?'right':'wrong');
-    return `<article class="q rv ${st}"><header><h3>${i+1}. ${esc(q.q)}</h3><span class="tag">${st==='right'?'верно':st==='wrong'?'ошибка':'нет ответа'}, лекция ${q.lec}</span></header>
+    return `<article class="q rv ${st}"><header><h3>${i+1}. ${esc(q.q)}</h3><span class="tag">${st==='right'?'верно':st==='wrong'?'ошибка':'нет ответа'}, ${lecLbl(ex.sid,q)}</span></header>
     <ul class="rvopts">${it.ord.map(oi=>{ const c=oi===0?'right':(it.a===oi?'wrong':''); return `<li class="${c}">${oi===0?'✓ ':(it.a===oi?'✗ ':'')}${esc(q.o[oi])}${it.a===oi?' <em>(ваш ответ)</em>':''}</li>`; }).join('')}</ul>
     ${q.e?`<div class="expl ok" style="margin-top:8px">${esc(q.e)}</div>`:''}</article>`; }).join(''):'<p class="empty">Ошибок нет, отличный результат.</p>'}`;
   $('#rall').onclick=()=>{ onlyBad=false; pageResult(); }; $('#rbad').onclick=()=>{ onlyBad=true; pageResult(); };
@@ -317,20 +319,21 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('keydown', e=>{
   if(location.hash!=='#/tests/run'||!ex||ex.done||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea')) return;
-  if(/^[1-4]$/.test(e.key)){ const it=ex.items[ex.cur]; pickAnswer(it.ord[+e.key-1]); }
+  if(/^[1-5]$/.test(e.key)){ const it=ex.items[ex.cur]; if(it.ord[+e.key-1]!==undefined) pickAnswer(it.ord[+e.key-1]); }
   else if(e.key==='ArrowRight') goTo(ex.cur+1); else if(e.key==='ArrowLeft') goTo(ex.cur-1);
 });
 
-const SC = {tgp:['#c42a31','#fff'], pol:['#2e7d4f','#fff'], eco:['#d49a1f','#1f2a36'], ict:['#3f7fd0','#fff'], eng:['#7b4fa8','#fff'], kaz:['#0c8f9c','#fff']};
-const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ', eng:'ENG', kaz:'ҚАЗ'};
+const SC = {tgp:['#c42a31','#fff'], pol:['#2e7d4f','#fff'], eco:['#d49a1f','#1f2a36'], ict:['#3f7fd0','#fff'], eng:['#7b4fa8','#fff'], kaz:['#0c8f9c','#fff'], pol26:['#1f6b45','#fff']};
+const MONO = {tgp:'ТГП', pol:'ПОЛ', eco:'ОЭПЗ', ict:'ИКТ', eng:'ENG', kaz:'ҚАЗ', pol26:'П26'};
 const scStyle = id => `--sc:${SC[id][0]};--sci:${SC[id][1]}`;
 const monoHTML = id => `<span class="mono"${id==='eco'?' style="font-size:13px"':''}>${MONO[id]}</span>`;
 function subjTile(s, hist){
+  const extra = (!hist && s.id==='pol' && TS.pol26) ? `<a class="btn ghost" href="#/tests/exam-pol26">Тест 2026 (${TS.pol26.qs.length})</a>` : '';
   const r=tres[s.id]||{}, list=r.exams||[]; const best=list.length?Math.max(...list.map(x=>x.pct)):null;
   return `<article class="subject" style="${scStyle(s.id)}">${monoHTML(s.id)}<h3>${esc(s.name)}</h3>
     <p class="snum">${s.qs.length}<small>вопросов в банке</small></p>
     <p class="smeta">${best!==null?`Лучший результат на экзамене: ${best}%. Сдано: ${list.length}`:'Экзамен ещё не сдавали'}</p>
-    <div class="row"><a class="btn ink" href="#/tests/exam-${s.id}">Экзамен ${Math.min(EXAM_N,s.qs.length)}</a><a class="btn ghost" href="#/tests/practice-${s.id}">Тренировка</a></div>
+    <div class="row"><a class="btn ink" href="#/tests/exam-${s.id}">Экзамен ${Math.min(EXAM_N,s.qs.length)}</a><a class="btn ghost" href="#/tests/practice-${s.id}">Тренировка</a>${extra}</div>
     ${hist&&list.length?`<ul class="hist">${list.slice(-3).reverse().map(x=>`<li>${dt(x.d)}: ${x.score} из ${x.n} (${x.pct}%, ${grade(x.pct)})</li>`).join('')}</ul>`:''}</article>`;
 }
 function langTile(id, name, list, pre, href){
@@ -341,10 +344,10 @@ function langTile(id, name, list, pre, href){
     <div class="row"><a class="btn ink" href="${href}">Билеты</a><a class="btn ghost" href="${href}/${1+Math.floor(Math.random()*list.length)}">Случайный билет</a></div></article>`;
 }
 let warm=null;
-function newWarm(){ const S=TESTS[Math.floor(Math.random()*TESTS.length)]; warm={sid:S.id, i:Math.floor(Math.random()*S.qs.length), ord:shuf([0,1,2,3]), a:null}; }
+function newWarm(){ const S=TESTS[Math.floor(Math.random()*TESTS.length)]; const i=Math.floor(Math.random()*S.qs.length); warm={sid:S.id, i, ord:ordFor(S.qs[i]), a:null}; }
 function warmHTML(){
   const S=TS[warm.sid], q=S.qs[warm.i], got=warm.a!==null;
-  return `<div class="stop"><span class="tag" style="${scStyle(warm.sid)};background:var(--sc);color:var(--sci)">${esc(S.short)}, лекция ${q.lec}</span><button class="btn" id="warmnext">Другой вопрос</button></div>
+  return `<div class="stop"><span class="tag" style="${scStyle(warm.sid)};background:var(--sc);color:var(--sci)">${esc(S.short)}, ${lecLbl(warm.sid,q)}</span><button class="btn" id="warmnext">Другой вопрос</button></div>
   <h3>${esc(q.q)}</h3>
   <div class="opts">${warm.ord.map((oi,k)=>`<button class="opt ${got&&oi===0?'right':''} ${got&&warm.a===oi&&oi!==0?'wrong':''}" data-warm="${oi}" ${got?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
   ${got?`<div class="expl ${warm.a===0?'ok':'no'}">${warm.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div><div class="row"><a class="btn primary" href="#/tests/exam-${warm.sid}">Экзамен по этому предмету</a></div>`:''}`;
@@ -372,7 +375,7 @@ function pageHome(){
       <p class="snum">${dept.length}<small>билетов кафедры</small></p>
       <p class="smeta">Ещё ${tickets.length} тренировочных билетов. Знаю ${known} из ${total} вопросов конспекта</p><div class="bar"><i style="width:${Math.round(known/total*100)}%"></i></div>
       <div class="row"><a class="btn ink" href="#/tickets">Билеты</a><a class="btn ghost" href="#/train/random">Случайный билет</a></div></article>
-    ${TESTS.map(s=>subjTile(s,false)).join('')}
+    ${TESTS.filter(s=>s.id!=='pol26').map(s=>subjTile(s,false)).join('')}
     ${langTile('eng','Английский язык',eng,'E','#/eng')}
     ${langTile('kaz','Қазақ тілі І',kaz,'K','#/kaz')}
   </div>
@@ -562,6 +565,7 @@ const CRIB_SRC = [
   ['dept','ТГП: билеты кафедры (30)'],
   ['own','ТГП: тренировочные билеты (24)'],
   ['pol','Политология: вопрос → ответ'],
+  ['pol26','Политология 2026: вопрос → ответ'],
   ['eco','ОЭПЗ: вопрос → ответ'],
   ['ict','ИКТ: вопрос → ответ'],
   ['eng','Английский: теория и упражнения'],

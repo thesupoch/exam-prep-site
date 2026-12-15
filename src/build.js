@@ -95,14 +95,17 @@ const subjects = [
   { id:'pol', name:'Политология', short:'Политология', icon:'🏛️', file:'./tests_pol.js' },
   { id:'eco', name:'Основы экономико-правовых знаний', short:'ОЭПЗ', icon:'💼', file:'./tests_eco.js' },
   { id:'ict', name:'Информационно-коммуникационные технологии', short:'ИКТ', icon:'💻', file:'./tests_ict.js' },
+  { id:'pol26', name:'Политология: тесты 2026', short:'Политология 2026', icon:'🏛️', file:'./tests_pol26.js', opts:5,
+    secs:['Теоретико-методологические основы политологии','Политика и общественная жизнь','Политическое развитие и модернизация','Политическая система общества'] },
 ];
 const tests = subjects.map(s => {
   const raw = require(s.file);
   const seen = new Set();
-  const qs = raw.map(([lec, q, ...rest]) => ({ lec, q, o: rest.slice(0,4), e: rest[4] || '' }));
-  qs.forEach(x => { if (seen.has(x.q)) throw new Error('дубль вопроса: ' + x.q); seen.add(x.q); if (new Set(x.o).size !== 4) throw new Error('повтор вариантов: ' + x.q); });
+  const k = s.opts || 4;
+  const qs = raw.map(([lec, q, ...rest]) => ({ lec, q, o: rest.slice(0,k), e: rest[k] || '' }));
+  qs.forEach(x => { if (seen.has(x.q)) throw new Error('дубль вопроса: ' + x.q); seen.add(x.q); if (new Set(x.o).size !== k) throw new Error('повтор вариантов: ' + x.q); });
   console.log('тесты', s.id, qs.length);
-  return { id:s.id, name:s.name, short:s.short, icon:s.icon, qs };
+  return { id:s.id, name:s.name, short:s.short, icon:s.icon, secs:s.secs||null, qs };
 });
 
 // билеты кафедры: перевод на русский + оригинал на казахском + связанные ответы из конспекта
