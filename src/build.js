@@ -124,7 +124,17 @@ const eng = require('./eng_build.js')();
 const kaz = require('./kaz_build.js')();
 console.log('казахский', kaz.length);
 console.log('английский', eng.length);
-const data = { lectures, questions, tickets, partName, tests, dept, eng, kaz };
+// экзаменационные вопросы ТиИГП-2026: ссылки на конспект, на ответы к билетам кафедры и собственные ответы
+const ex26 = require('./exam26_a.js').concat(require('./exam26_b.js')).map(([n, q, ids, drefs, a], i) => {
+  if (n !== i + 1) throw new Error('экз. вопросы: сбит номер ' + n);
+  const idl = ids ? ids.split(' ') : [], dl = drefs ? drefs.split(' ') : [];
+  idl.forEach(id => { if (!qids.has(id)) throw new Error('экз. вопрос ' + n + ': нет ' + id); });
+  const d = dl.map(k => { if (!deptAns[k]) throw new Error('экз. вопрос ' + n + ': нет ответа кафедры ' + k); const [t, j] = k.split('.').map(Number); return { t: deptRu[t-1][j-1][0], a: deptAns[k] }; });
+  if (!idl.length && !d.length && !a) throw new Error('экз. вопрос ' + n + ': нет ответа');
+  return { n, q, ids: idl, d, a: a || null };
+});
+console.log('экз. вопросы 2026', ex26.length);
+const data = { lectures, questions, tickets, partName, tests, dept, eng, kaz, ex26 };
 const tpl = fs.readFileSync(path.join(__dirname,'template.html'),'utf8');
 const css = fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
 const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__DATA__*/null', () => JSON.stringify(data));

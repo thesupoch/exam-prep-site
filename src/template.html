@@ -201,6 +201,7 @@ function pageSearch(params){
     questions.forEach(q=>{ const txt=(q.title+' '+q.a.join(' ')).replace(/<[^>]+>/g,''); const i=txt.toLowerCase().indexOf(low);
       if(i>=0) out.push(`<a class="res" href="#/q/${q.id}"><small>Ответ · ${q.id} · лекция ${q.lec}</small><b>${mark(esc(q.title),re)}</b><div>${mark(esc(snip(txt,i)),re)}</div></a>`); });
     dept.forEach(tk=>tk.q.forEach((q,j)=>{ const i=q.ru.toLowerCase().indexOf(low); if(i>=0) out.push(`<a class="res" href="#/dept/${tk.n}"><small>Билет кафедры № ${tk.n}, вопрос ${j+1}</small><b>${mark(esc(q.ru),re)}</b></a>`); }));
+    ex26.forEach(x=>{ const s=x.q+' '+(x.a||[]).join(' '); if(s.toLowerCase().includes(low)) out.push(`<a class="res" href="#/ex26/${x.n}"><small>Экзаменационные вопросы ТиИГП 2026, № ${x.n}</small><b>${esc(x.q)}</b></a>`); });
     kaz.forEach(tk=>{ [...tk.q, tk.text, ...tk.tasks].forEach((q,j)=>{ const s=(q.kz||q.title)+' '+(q.ru||q.titleRu); if(s.toLowerCase().includes(low)) out.push(`<a class="res" href="#/kaz/${tk.n}"><small>Қазақ тілі, билет № ${tk.n}</small><b lang="kk">${esc((q.kz||q.title).slice(0,140))}</b><small>${esc((q.ru||q.titleRu).slice(0,140))}</small></a>`); }); });
     eng.forEach(tk=>tk.tasks.forEach((q,j)=>{ if((q.en+' '+q.ru).toLowerCase().includes(low)) out.push(`<a class="res" href="#/eng/${tk.n}"><small>Английский, билет № ${tk.n}, задание ${j+1}</small><b lang="en">${esc(q.en.length>140?q.en.slice(0,138)+'…':q.en)}</b><small>${esc(q.ru.length>140?q.ru.slice(0,138)+'…':q.ru)}</small></a>`); }));
     let cnt=0;
@@ -384,7 +385,7 @@ function pageHome(){
       <div class="seg"><i class="k" style="width:${known/total*100}%"></i><i class="r" style="width:${review/total*100}%"></i></div>
       <div class="legend"><span>Знаю <b>${known}</b></span><span>Повторить <b>${review}</b></span><span>Не просмотрено <b>${unseen}</b></span></div>
       <div class="row"><a class="btn primary" href="#/train/cards">Карточки: что повторить</a></div></div>
-    <div class="links"><a href="#/questions">Все вопросы по ТГП<span>${total}</span></a><a href="#/notes/1">Конспект лекций<span>15 лекций</span></a><a href="#/search">Поиск по всему тексту</a><a href="#/tickets">Печать списка билетов</a></div>
+    <div class="links"><a href="#/ex26">Экзаменационные вопросы ТиИГП 2026<span>${ex26.length}</span></a><a href="#/questions">Все вопросы по ТГП<span>${total}</span></a><a href="#/notes/1">Конспект лекций<span>15 лекций</span></a><a href="#/search">Поиск по всему тексту</a><a href="#/tickets">Печать списка билетов</a></div>
   </div>${printSheet()}`;
 }
 
@@ -393,7 +394,7 @@ const dept = DATA.dept;
 const DK = (n,j) => `D${n}.${j+1}`;
 const deptStatus = t => [0,1,2].filter(j=>prog[DK(t.n,j)]==='known').length;
 function ticketTabs(cur){
-  return `<div class="switch noprint"><a href="#/tickets" class="${cur==='dept'?'on':''}">Билеты кафедры (${dept.length})</a><a href="#/tickets/own" class="${cur==='own'?'on':''}">Тренировочные (${tickets.length})</a><a href="#/eng" class="${cur==='eng'?'on':''}">Английский (${eng.length})</a><a href="#/kaz" class="${cur==='kaz'?'on':''}">Қазақ тілі (${kaz.length})</a></div>`;
+  return `<div class="switch noprint"><a href="#/tickets" class="${cur==='dept'?'on':''}">Билеты кафедры (${dept.length})</a><a href="#/tickets/own" class="${cur==='own'?'on':''}">Тренировочные (${tickets.length})</a><a href="#/eng" class="${cur==='eng'?'on':''}">Английский (${eng.length})</a><a href="#/kaz" class="${cur==='kaz'?'on':''}">Қазақ тілі (${kaz.length})</a><a href="#/ex26" class="${cur==='ex26'?'on':''}">Вопросы ТиИГП 2026 (${ex26.length})</a></div>`;
 }
 function pageDeptList(){
   app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
@@ -524,6 +525,36 @@ function pageEng(n){
   });
 }
 
+/* ---------- экзаменационные вопросы ТиИГП-2026 ---------- */
+const ex26 = DATA.ex26;
+const XK = n => 'X' + n;
+const EX_GROUPS = [[1,21,'Теория государства'],[22,61,'Теория права'],[62,69,'История государства и права Казахстана'],[70,96,'История государства и права зарубежных стран']];
+const exGroup = n => EX_GROUPS.find(g=>n>=g[0]&&n<=g[1]);
+function pageEx26List(){
+  const known = ex26.filter(x=>prog[XK(x.n)]==='known').length;
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Билеты</h1>
+    <div class="row noprint" style="margin:0"><a class="btn primary" href="#/ex26/${1+Math.floor(Math.random()*ex26.length)}">Другой</a></div></div>
+  ${ticketTabs('ex26')}
+  <p class="lead">Экзаменационные вопросы по теории и истории государства и права на 2026 год, ${ex26.length} вопросов. Знаю ${known} из ${ex26.length}. Где тема есть в конспекте или в билетах кафедры, ответ взят оттуда; остальные ответы написаны ИИ по общему курсу — сверяйте с литературой.</p>
+  <details class="ans exlit"><summary>Что читать к экзамену</summary><div class="body"><ul><li>Ибраева А. С. Теория государства и права. Учебное пособие.</li><li>Еркин Абиль. История государства и права Казахстана.</li><li>Конспект лекций «История государства и права зарубежных стран».</li><li>Мишин А. А. Всеобщая история государства и права.</li></ul></div></details>
+  ${EX_GROUPS.map(([a,b,name])=>`<h2>${name} <small class="exrange">вопросы ${a}–${b}</small></h2><ol class="exlist" start="${a}">${ex26.slice(a-1,b).map(x=>{ const m=prog[XK(x.n)]; return `<li class="${m||''}"><a href="#/ex26/${x.n}">${esc(x.q)}</a>${m==='known'?'<span class="exst">✓</span>':m==='review'?'<span class="exst r">↻</span>':''}</li>`; }).join('')}</ol>`).join('')}`;
+}
+function pageEx26(n){
+  const x=ex26[n-1]; if(!x) return pageEx26List();
+  const key=XK(n), m=prog[key], g=exGroup(n);
+  const linked=x.ids.map(id=>Q[id]).filter(Boolean);
+  const own = x.a ? `<details class="ans" open><summary>Ответ (написан ИИ по общему курсу)</summary><div class="body"><ul>${x.a.map(a=>`<li>${a}</li>`).join('')}</ul><p class="hint">Сверьте с литературой и лекциями: формулировки и детали у преподавателя могут отличаться.</p></div></details>` : '';
+  const dep = x.d.length ? `<details class="ans" ${x.a?'':'open'}><summary>Ответ из билетов кафедры (${x.d.length})</summary><div class="body">${x.d.map(d=>`<h4>${esc(d.t)}</h4><ul>${d.a.map(a=>`<li>${a}</li>`).join('')}</ul>`).join('')}</div></details>` : '';
+  const kon = linked.length ? `<details class="ans" ${x.a||x.d.length?'':'open'}><summary>Ответ из конспекта (${linked.length})</summary><div class="body">${linked.map(l=>`<h4>${esc(l.title)}</h4><ul>${l.a.map(a=>`<li>${a}</li>`).join('')}</ul><p><a class="chip" href="#/q/${l.id}">Полный ответ и текст лекции</a></p>`).join('')}</div></details>` : '';
+  app.innerHTML = `<div class="crumbs"><a href="#/ex26">Вопросы ТиИГП 2026</a> › № ${n}</div>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">Вопрос № ${n}</h1>
+    <div class="row noprint" style="margin:0"><a class="btn" href="#/ex26/${Math.max(1,n-1)}" aria-label="Предыдущий вопрос">←</a><a class="btn" href="#/ex26/${Math.min(ex26.length,n+1)}" aria-label="Следующий вопрос">→</a>
+    <a class="btn primary" href="#/ex26/${1+Math.floor(Math.random()*ex26.length)}">Другой</a></div></div>
+  <p class="lead">${g[2]}. Сначала ответьте сами, затем раскройте ответ и сверьтесь.</p>
+  <article class="q"><header><h3>${esc(x.q)}</h3></header>${own}${dep}${kon}
+    <div class="mark noprint"><button class="btn ok ${m==='known'?'on':''}" data-mark="${key}" data-v="known">✓ Знаю</button><button class="btn warn ${m==='review'?'on':''}" data-mark="${key}" data-v="review">↻ Повторить</button></div></article>`;
+}
+
 /* ---------- казахский язык: билеты ---------- */
 const kaz = DATA.kaz;
 const KK = (n,j) => `K${n}.${j}`;
@@ -570,6 +601,7 @@ const CRIB_SRC = [
   ['ict','ИКТ: вопрос → ответ'],
   ['eng','Английский: теория и упражнения'],
   ['engtalk','Английский: устные темы'],
+  ['ex26','ТиИГП: экз. вопросы 2026 (96)'],
   ['kaz','Казахский: теория и ответы'],
   ['kazess','Казахский: эссе и диалоги'],
 ];
@@ -619,6 +651,8 @@ function cribItems(){
         }
       });
     });
+  } else if (crib.src==='ex26'){
+    ex26.forEach(x => { if(!inRange(x.n)) return; const src = x.a || (x.d[0]&&x.d[0].a) || (Q[x.ids[0]]&&Q[x.ids[0]].a) || []; out.push({ h:String(x.n), t:esc(x.q), p:pts(src) }); });
   } else if (crib.src==='kaz'){
     kaz.forEach(t => { if(!inRange(t.n)) return;
       t.q.forEach((q,j) => out.push({ h:`${t.n}.${j+1}`, t:esc(q.kz), p:pts(q.ans.map(a=>a.kz)) }));
@@ -681,7 +715,7 @@ function cribLayout(host){
 }
 function pageCribs(){
   const opt = (v,l,cur) => `<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`;
-  const ranged = ['dept','own','eng','engtalk','kaz','kazess'].includes(crib.src);
+  const ranged = ['dept','own','eng','engtalk','kaz','kazess','ex26'].includes(crib.src);
   app.innerHTML = `<h1>Шпаргалки</h1>
   <p class="lead">Мелкий шрифт, карточки нужного размера, линии отреза. Настройте, посмотрите предпросмотр и печатайте на А4 — каждую карточку вырежьте по пунктиру.</p>
   <div class="crib-ui card">
@@ -725,7 +759,7 @@ function route(){
   const raw=location.hash.replace(/^#\/?/,''); const [pathPart,qs]=raw.split('?'); const params=new URLSearchParams(qs||'');
   const [seg,arg]=pathPart.split('/');
   document.body.classList.toggle('home', !seg);
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng'||seg==='kaz')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===seg||((seg==='ticket'||seg==='dept'||seg==='eng'||seg==='kaz'||seg==='ex26')&&a.dataset.t==='tickets')||(seg==='q'&&a.dataset.t==='questions')));
   switch(seg){
     case 'tickets': arg==='own'?pageTickets():pageDeptList(); break;
     case 'dept': pageDept(+arg||1); break;
@@ -738,6 +772,7 @@ function route(){
     case 'search': pageSearch(params); break;
     case 'cribs': pageCribs(); break;
     case 'kaz': +arg ? pageKaz(+arg) : pageKazList(); break;
+    case 'ex26': +arg ? pageEx26(+arg) : pageEx26List(); break;
     case 'tests': {
       const m=/^(exam|practice)-(\w+)$/.exec(arg||'');
       if(m) startTest(m[2], m[1]); else if(arg==='run') pageRun(); else if(arg==='result') pageResult(); else pageTests();

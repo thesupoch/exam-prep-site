@@ -743,3 +743,15 @@ footer{isolation:isolate;max-width:72ch}
 .die .f3{transform:rotateX(90deg) translateZ(42px)}.die .f4{transform:rotateX(-90deg) translateZ(42px)}
 .dice-ov p{margin:0;font:800 22px/1 var(--head,inherit);color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity .25s cubic-bezier(0.23,1,0.32,1),transform .25s cubic-bezier(0.23,1,0.32,1)}
 .dice-ov.done p{opacity:1;transform:none}
+
+/* экзаменационные вопросы ТиИГП-2026 */
+.exlist{margin:0 0 26px;padding:0 0 0 2.4em;display:grid;gap:2px}
+.exlist li{padding:7px 10px;border-radius:10px;line-height:1.4}
+.exlist li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
+.exlist li:hover{background:var(--pal-fill)}
+.exlist a{color:var(--ink);text-decoration:none}
+.exlist a:hover{text-decoration:underline}
+.exlist li.known a{color:var(--muted)}
+.exst{margin-left:8px;color:var(--ok);font-weight:700}.exst.r{color:var(--warn,#c47a00)}
+.exrange{font-size:.55em;color:var(--muted);font-weight:500;margin-left:8px}
+.exlit{margin:0 0 18px}
