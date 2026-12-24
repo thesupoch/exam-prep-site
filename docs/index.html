@@ -763,6 +763,9 @@ footer{isolation:isolate;max-width:72ch}
 .exrange{font-size:.55em;color:var(--muted);font-weight:500;margin-left:8px}
 .exlit{margin:0 0 18px}
 
+/* правильный ответ всегда зелёный, даже в плашке «Неверно» */
+.okans{display:block;margin:8px 0;padding:8px 12px;border-radius:9px;background:var(--surf);border:1.5px solid var(--ok);color:var(--ok)}
+
 </style>
 </head>
 <body>
@@ -1021,8 +1024,8 @@ function pageRun(){
    <div class="qcol"><h1>${prac?'Тренировка':'Экзамен'}: ${esc(S.name)}</h1>
     <div class="card tq"><div class="qbar"><span>Вопрос ${ex.cur+1} из ${N}</span><span>${lecLbl(ex.sid,q)}</span></div>
      <div class="qbody"><h2 class="qtext">${esc(q.q)}</h2>
-      <div class="opts">${it.ord.map((oi,k)=>`<button class="opt ${it.a===oi?'sel':''} ${locked&&oi===0?'right':''} ${locked&&it.a===oi&&oi!==0?'wrong':''}" data-opt="${oi}" ${locked?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
-      ${locked?`<div class="expl ${it.a===0?'ok':'no'}">${it.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div>`:''}
+      <div class="opts">${it.ord.map((oi,k)=>`<button class="opt ${it.a===oi&&!locked?'sel':''} ${locked&&oi===0?'right':''} ${locked&&it.a===oi&&oi!==0?'wrong':''}" data-opt="${oi}" ${locked?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
+      ${locked?`<div class="expl ${it.a===0?'ok':'no'}">${it.a===0?'Верно.':'Неверно. <span class="okans">Правильный ответ: <b>'+esc(q.o[0])+'</b></span>'} ${esc(q.e)}</div>`:''}
       <div class="row"><button class="btn" id="tprev" ${ex.cur===0?'disabled':''}>Назад</button><button class="btn primary" id="tnext">${ex.cur===N-1?'К итогам':'Далее'}</button>
        <span class="keys hide-m">Клавиши: 1–${q.o.length} выбрать ответ, стрелки — перейти</span></div></div></div></div>
    <aside class="dash"><div class="dtop">${prac?'<span class="keys">Без таймера</span>':'<span class="timer" id="ttimer">--:--</span>'}<button class="btn danger" id="tfin">Завершить</button></div>
@@ -1108,7 +1111,7 @@ function warmHTML(){
   return `<div class="stop"><span class="tag" style="${scStyle(warm.sid)};background:var(--sc);color:var(--sci)">${esc(S.short)}, ${lecLbl(warm.sid,q)}</span><button class="btn" id="warmnext">Другой вопрос</button></div>
   <h3>${esc(q.q)}</h3>
   <div class="opts">${warm.ord.map((oi,k)=>`<button class="opt ${got&&oi===0?'right':''} ${got&&warm.a===oi&&oi!==0?'wrong':''}" data-warm="${oi}" ${got?'disabled':''}><b>${k+1}</b><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
-  ${got?`<div class="expl ${warm.a===0?'ok':'no'}">${warm.a===0?'Верно.':'Неверно. Правильный ответ: <b>'+esc(q.o[0])+'</b>.'} ${esc(q.e)}</div><div class="row"><a class="btn primary" href="#/tests/exam-${warm.sid}">Экзамен по этому предмету</a></div>`:''}`;
+  ${got?`<div class="expl ${warm.a===0?'ok':'no'}">${warm.a===0?'Верно.':'Неверно. <span class="okans">Правильный ответ: <b>'+esc(q.o[0])+'</b></span>'} ${esc(q.e)}</div><div class="row"><a class="btn primary" href="#/tests/exam-${warm.sid}">Экзамен по этому предмету</a></div>`:''}`;
 }
 document.addEventListener('click', e=>{
   const w=e.target.closest('[data-warm]');
